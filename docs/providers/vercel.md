@@ -4,7 +4,7 @@
 
 > **说明**
 > - 官方方案与限额：[Vercel Pricing](https://vercel.com/pricing) · [Hobby 计划说明](https://vercel.com/docs/plans/hobby) · [平台限制总览](https://vercel.com/docs/limits)
-> - Hobby 计划**严格限定于个人、非商用用途**；商业站点或盈利项目必须升级至 Pro 计划（$20/用户/月起）。
+> - **绑卡与商用**：无需绑定信用卡即可注册；Hobby 计划**严格限定于个人、非商用用途**，商业站点或盈利项目必须升级至 Pro 计划（$20/用户/月起）。
 
 ---
 

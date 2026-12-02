@@ -15,7 +15,7 @@
 | **免费实例数** | 每组织最多 **5 个**免费 Starter 实例 | [套餐说明](https://docs.pingcap.com/tidbcloud/select-cluster-tier/) |
 | **存储容量** | **5 GiB 行存储（Row Storage）** + **5 GiB 列存储（Column Storage）** | [定价详情](https://www.pingcap.com/tidb-cloud-pricing-details/) |
 | **请求单位（RUs）** | 每月 **5,000 万 Request Units（RUs）** | [定价详情](https://www.pingcap.com/tidb-cloud-pricing-details/) |
-| **连接与特性** | 最多 **400 个**并发连接；兼容 MySQL 8.0 协议、内置内置向量检索与数据库分支（Branching） | [限制文档](https://docs.pingcap.com/tidbcloud/select-cluster-tier/) |
+| **连接与特性** | 最多 **400 个**并发连接；兼容 MySQL 8.0 协议、内置向量检索与数据库分支（Branching） | [限制文档](https://docs.pingcap.com/tidbcloud/select-cluster-tier/) |
 
 ---
 

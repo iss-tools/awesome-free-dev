@@ -4,6 +4,7 @@ Google 面向开发者的免费资源主要分布在 **[Google Cloud（GCP）](h
 
 > **说明**
 > - 官方免费方案总览：[Google Cloud Free Program](https://cloud.google.com/free) · [Always Free 细则](https://cloud.google.com/free/docs/free-cloud-features) · [Firebase 定价](https://firebase.google.com/pricing) · [Gemini API 定价](https://ai.google.dev/gemini-api/docs/pricing)
+> - **绑卡要求**：GCP Always Free 需绑定信用卡开通结算账号；Firebase Spark 计划、Google AI Studio（Gemini API 免费层）与 Google Colab **无需绑卡**即可直接使用。
 > - 新注册 GCP 账号通常可获 **90 天 $300 试用赠金**（注意：该赠金通常不适用于独立计费的 Gemini API）。下表重点列出**长期有效（Always Free / Spark / Free Tier）**的免费额度。
 
 ---
@@ -32,6 +33,7 @@ Spark 计划采用**硬限额**机制（超额后停止服务而不自动扣费�
 | :--- | :--- | :--- |
 | **[Firebase Hosting](https://firebase.google.com/docs/hosting)** | **10 GB** 存储空间；**360 MB/天** 数据传输；免费自定义域名与 SSL | [定价](https://firebase.google.com/pricing) |
 | **[Firebase Authentication](https://firebase.google.com/docs/auth)** | 邮箱/密码、匿名、主流社交登录等免费最高 **50,000 MAU**（手机短信验证有独立配额与地区限制） | [定价](https://firebase.google.com/pricing) |
+| **[Firebase Cloud Messaging（FCM）](https://firebase.google.com/docs/cloud-messaging)** | **完全免费且不限消息数量**，支持 Android / iOS / Web 跨平台官方系统级推送通道 | [FCM 文档](https://firebase.google.com/docs/cloud-messaging) |
 | **[Cloud Firestore](https://firebase.google.com/docs/firestore)** | **1 GiB** 存储；**50,000 读取 / 20,000 写入 / 20,000 删除（每天）**；10 GiB/月出站 | [配额说明](https://firebase.google.com/docs/firestore/quotas) |
 | **[Realtime Database](https://firebase.google.com/docs/database)** | **1 GB** 存储；**10 GB/月** 下载流量；最多 **100 个并发连接** | [定价](https://firebase.google.com/pricing) |
 

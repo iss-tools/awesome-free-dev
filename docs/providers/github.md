@@ -4,7 +4,7 @@
 
 > **说明**
 > - 官方方案对比：[GitHub Pricing](https://github.com/pricing) · [GitHub Docs](https://docs.github.com/)
-> - 开源（Public）仓库在多项服务上享有**完全免费且不限额**的优待。
+> - **绑卡与商用**：无需绑定信用卡即可注册并使用全部免费额度（支持商用私有项目）；开源（Public）仓库在 Actions 与 Pages 上享有**完全免费且不限额**的优待。
 
 ---
 

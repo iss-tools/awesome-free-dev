@@ -65,11 +65,12 @@
 
 ---
 
-## 6. 邮件与图像处理
+## 6. 邮件、音视频与图像处理
 
 | 服务 | 免费额度 / 限制 | 官方文档 |
 | :--- | :--- | :--- |
 | **[Email Routing / Email Service](https://developers.cloudflare.com/email-service/)** | **不限**入站邮件数与转发规则；单封最大 25 MiB；支持配合 Email Workers 处理（免费计划发信仅限发往账号内已验证的目标地址） | [限制说明](https://developers.cloudflare.com/email-service/platform/limits/) |
+| **[Realtime（WebRTC SFU / TURN）](https://developers.cloudflare.com/realtime/)** | 入站流量全免；SFU 与托管 TURN 共享每月 **1,000 GB（1 TB）** 免费出站流量（超额 $0.05/GB） | [Realtime 定价](https://developers.cloudflare.com/realtime/pricing/) |
 | **[Images](https://developers.cloudflare.com/images/)**（图像转换） | 每月 **5,000 次唯一转换**（支持对 R2 或外部源图片做裁剪、缩放、格式转换；超额后拒绝新转换而不自动扣费；托管存储需付费） | [定价](https://developers.cloudflare.com/images/pricing/) · [转换文档](https://developers.cloudflare.com/images/optimization/transformations/url/) |
 
 ---

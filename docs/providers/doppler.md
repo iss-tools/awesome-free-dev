@@ -22,3 +22,5 @@
 ## 2. 使用注意事项
 
 1. **与 Infisical 对比**：Doppler 界面简洁、开箱即用同步体验稳定，免费 5 名人类成员不挤占基础项目配额，但限 10 个项目与 5 个 Syncs；如果需要无限项目或未来自托管，可对比 [Infisical](./infisical.md)。
+2. **本地与 CI 零 `.env` 文件注入**：开发机安装 `doppler` CLI 后通过 `doppler run -- npm run dev` 注入环境变量，CI/CD 可使用 Service Token 只读拉取指定环境配置，避免明文密钥提交到 Git。
+3. **升级门槛**：Team 付费套餐按人头计费（约 $21/用户/月起），解锁无限项目、无限同步与更长审计日志保留。

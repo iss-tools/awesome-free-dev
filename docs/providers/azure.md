@@ -4,6 +4,7 @@
 
 > **说明**
 > - 官方免费服务清单：[Azure Free Services](https://azure.microsoft.com/en-us/pricing/free-services) · [免费账号 FAQ](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account)
+> - **绑卡与商用**：标准免费账号需绑定信用卡验证（支持商用）；高校学生可通过 Azure for Students **免绑卡**领取 $100/年 赠金。
 > - 下表聚焦于**永久免费（Always Free）**的核心开发者服务。
 
 ---
@@ -23,7 +24,8 @@
 
 | 服务 | 免费额度 / 限制 | 官方文档 |
 | :--- | :--- | :--- |
-| **[Azure Cosmos DB](https://azure.microsoft.com/en-us/products/cosmos-db)** | 每订阅可开启 1 个 Free Tier 账号：**1,000 RU/s**（或常规文档口径 **400–1,000 RU/s**，以创建页显示为准）与 **25 GB**（或 **5–25 GB**）永久免费存储（详见官方最新 Free Tier 规则） | [Free Tier 文档](https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier) |
+| **[Azure SQL Database](https://azure.microsoft.com/en-us/products/azure-sql/database)** | **永久免费 Serverless 方案**：每订阅最多 **10 个**免费库，单库每月 **100,000 vCore-秒** + **32 GB 数据存储** + **32 GB 备份**（支持超额自动暂停不扣费） | [SQL 免费方案文档](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-offer) |
+| **[Azure Cosmos DB](https://azure.microsoft.com/en-us/products/cosmos-db)** | 每订阅可开启 1 个 Free Tier 账号：**1,000 RU/s** 吞吐量与 **25 GB** 永久免费存储（详见官方最新 Free Tier 创建页） | [Free Tier 文档](https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier) |
 | **[Azure DevOps](https://azure.microsoft.com/en-us/products/devops)** | 最多 **5 个免费用户**；无限私有 Git 仓库；每月 **1,800 分钟** Microsoft 托管 CI/CD 流水线（需申请免费并行作业） | [定价](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) |
 | **[Azure Service Bus](https://azure.microsoft.com/en-us/products/service-bus)** / **[Event Grid](https://azure.microsoft.com/en-us/products/event-grid)** | Event Grid 每月 **100,000 次操作**免费；Notification Hubs 每月 **100 万次推送**免费 | [Event Grid 定价](https://azure.microsoft.com/en-us/pricing/details/event-grid/) |
 | **[Azure AI Services](https://azure.microsoft.com/en-us/products/ai-services)** | 翻译（每月 200 万字符）、语音转文字（每月 5 小时）、计算机视觉（每月 5,000 次）等均提供 F0 免费层 | [免费服务列表](https://azure.microsoft.com/en-us/pricing/free-services) |

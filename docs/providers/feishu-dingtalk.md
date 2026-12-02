@@ -4,7 +4,7 @@
 
 > **说明**
 > - 官方文档：[飞书自定义机器人](https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot) · [钉钉自定义机器人](https://open.dingtalk.com/document/robots/custom-robot-access) · [企业微信群机器人](https://developer.work.weixin.qq.com/document/path/91770)
-> - 三者均免费内置于对应办公套件的免费版中，无需额外付费或公网服务器回调，直接 HTTP `POST` Webhook URL 即可推送富文本卡片。
+> - **绑卡与接入**：无需绑卡与额外付费（注册对应免费版组织/群组即可），直接 HTTP `POST` Webhook URL 即可推送富文本卡片。
 
 ---
 

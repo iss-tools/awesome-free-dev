@@ -4,7 +4,7 @@
 
 > **说明**
 > - 官方定价与文档：[Hugging Face Pricing](https://huggingface.co/pricing) · [Spaces 硬件概览](https://huggingface.co/docs/hub/spaces-overview)
-> - 公开模型与数据集仓库长期免费，非常适合 AI 开发者托管开源权重与展示应用 Demo。
+> - **绑卡与费用**：无需绑定信用卡即可注册使用；公开模型与数据集仓库长期免费，非常适合 AI 开发者托管开源权重与展示应用 Demo。
 
 ---
 

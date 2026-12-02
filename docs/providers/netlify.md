@@ -4,7 +4,7 @@
 
 > **说明**
 > - 官方定价与说明：[Netlify Pricing](https://www.netlify.com/pricing/) · [套餐与积分文档](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/)
-> - Free 计划为**硬限额**：当月积分归零后，站点将被暂停服务直至下个计费周期，不会产生超额账单。
+> - **绑卡与超额**：无需绑定信用卡；Free 计划为**硬限额**，当月积分归零后站点将暂停服务直至下个计费周期，不会产生超额账单。
 
 ---
 

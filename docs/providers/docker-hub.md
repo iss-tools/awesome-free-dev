@@ -4,6 +4,7 @@
 
 > **说明**
 > - 官方定价与文档：[Docker Pricing](https://www.docker.com/pricing/) · [拉取速率限制文档](https://docs.docker.com/docker-hub/usage/pulls/)
+> - **绑卡与商用**：无需绑定信用卡即可注册 Docker Personal；个人开发者、教育及小微企业（受员工数与营收门槛限制，详见官方条款）可免费使用。
 
 ---
 

@@ -4,7 +4,7 @@
 
 > **说明**
 > - 官方入口与配额表：[腾讯位置服务官网](https://lbs.qq.com/) · [配额限制官方文档](https://lbs.qq.com/service/webService/webServiceGuide/webServiceQuota)
-> - 个人开发者免费额度为账号下所有 Key 共享，**仅限非商业/个人学习用途**。
+> - **实名与商用**：需完成个人实名认证，免费额度为账号下所有 Key 共享，**仅限非商业/个人学习用途**。
 
 ---
 

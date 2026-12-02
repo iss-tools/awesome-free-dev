@@ -4,6 +4,7 @@
 
 > **说明**
 > - 官方免费套餐总览：[AWS Free Tier](https://aws.amazon.com/free/) · [使用文档](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-free-tier.html)
+> - **绑卡与商用**：注册 AWS 账号需绑定有效信用卡并完成手机号验证；允许商业项目使用。
 > - 下表重点汇总**永久免费（Always Free）**额度，并在末尾补充新账号常见试用资源。
 
 ---

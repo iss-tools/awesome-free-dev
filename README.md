@@ -1,6 +1,6 @@
 # Awesome Free Dev
 
-面向独立开发者、开源作者与中小型项目的**主流云厂商及开发者服务免费额度（Free Tier）整理手册与零成本实战指南**。目前已收录 **91 家**国内外高频开发与云服务厂商，以及 **3 篇**零成本架构实战文档。
+面向独立开发者、开源作者与中小型项目的**主流云厂商及开发者服务免费额度（Free Tier）整理手册与零成本实战指南**。目前已收录 **91 家**国内外高频开发与云服务厂商，以及 **12 篇**按功能领域划分的零成本选型与落地方案。
 
 所有厂商文档均按统一结构整理，并在对应服务位置附上官方定价与限额文档链接，便于快速查阅与核对最新政策。
 
@@ -25,11 +25,22 @@
 
 ## 零成本架构实战指南（`docs/dev/`）
 
-| 指南 | 核心内容 | 文档链接 |
+按功能类型整理的横向对比、组合架构与避坑清单（共 **12 篇**）：
+
+| 功能领域 | 核心选型与方案内容 | 文档链接 |
 | :--- | :--- | :--- |
-| **零成本全栈 Web 应用架构选型指南** | 非商用 MVP、可商用边缘 SaaS、国内访问友好、传统容器自托管 4 套完整蓝图与避坑清单 | [zero-cost-fullstack.md](./docs/dev/zero-cost-fullstack.md) |
-| **零成本图床与媒体加速方案指南** | Cloudflare R2、Backblaze B2 + CDN、Cloudinary、Sanity 四大方案对比与缓存防刷配置 | [free-image-hosting.md](./docs/dev/free-image-hosting.md) |
-| **免费大模型 API 选型与多源容灾指南** | 国际高速与国内直连免费 LLM / RAG 选型对比、AI Gateway 三级降级与数据隐私红线 | [free-ai-api-guide.md](./docs/dev/free-ai-api-guide.md) |
+| **全栈 Web 应用架构** | 非商用 MVP、可商用边缘 SaaS、国内访问友好、传统容器自托管 4 套完整蓝图与避坑清单 | [zero-cost-fullstack.md](./docs/dev/zero-cost-fullstack.md) |
+| **静态网站、博客与文档站** | Cloudflare Pages / Vercel / GitHub Pages / EdgeOne 托管 + Sanity CMS + Algolia 搜索 + Giscus 评论 + 零后端表单 | [static-site-blog.md](./docs/dev/static-site-blog.md) |
+| **数据库、缓存与向量库** | PostgreSQL（Neon/Supabase/Aiven）、MySQL（TiDB）、SQLite（Turso/D1）、NoSQL、Redis 与向量库选型及休眠避坑 | [database-selection.md](./docs/dev/database-selection.md) |
+| **无服务器、容器与免费 VPS** | 边缘 Isolate（Workers/Deno）、Serverless 容器（Cloud Run/Fly.io/Modal）、PaaS（Render/Zeabur）与 Oracle ARM VPS | [serverless-containers.md](./docs/dev/serverless-containers.md) |
+| **图床、对象存储与媒体加速** | Cloudflare R2、Backblaze B2 + CDN、Cloudinary、Sanity 四大方案对比与缓存防刷配置 | [free-image-hosting.md](./docs/dev/free-image-hosting.md) |
+| **用户认证与事务性邮件** | Clerk / Auth0 / Supabase / Appwrite 认证对比 + Resend / Brevo / Cloudflare Email Routing 域名邮箱收发方案 | [auth-and-email.md](./docs/dev/auth-and-email.md) |
+| **消息推送、实时通信与 RTC** | FCM / OneSignal / 极光推送、Novu / Knock 站内信、Ably / Pusher 实时通信、个人告警与 LiveKit / Agora / Mux 音视频 | [messaging-push-rtc.md](./docs/dev/messaging-push-rtc.md) |
+| **日志、报错与可观测性监控** | PostHog / Sentry 报错追踪、Axiom 500 GB 日志、Grafana Cloud 指标链路、UptimeRobot / Better Stack 探活与 Healthchecks | [observability-monitoring.md](./docs/dev/observability-monitoring.md) |
+| **定时任务、队列与自动化工作流** | cron-job.org / QStash 高频 Cron、Trigger.dev / Inngest 持久长任务、SQS / Queues 队列与 Make / Pipedream 编排 | [automation-cron-workflows.md](./docs/dev/automation-cron-workflows.md) |
+| **内网穿透、密钥与代码安全** | Cloudflare Tunnel / Tailscale / ngrok 穿透组网、Infisical / Doppler 密钥同步与 SonarQube / Snyk / Codecov CI 门禁 | [networking-tunnel-security.md](./docs/dev/networking-tunnel-security.md) |
+| **AI 大模型、算力与 Agent 工具** | 国际高速与国内直连免费 LLM / RAG 选型、GPU 算力、联网抓取、AI Gateway 三级降级与数据隐私红线 | [free-ai-api-guide.md](./docs/dev/free-ai-api-guide.md) |
+| **地图渲染、LBS 定位与 IP 归属** | Mapbox / 高德 / 腾讯位置服务选型、IPinfo Lite 无限查询与边缘请求头零成本定位、白名单防盗刷 | [maps-geo-ip.md](./docs/dev/maps-geo-ip.md) |
 
 ---
 
@@ -37,10 +48,10 @@
 
 | 厂商 | 核心免费亮点 | 关键限制 / 注意事项 | 详细文档 |
 | :--- | :--- | :--- | :--- |
-| **Cloudflare** | CDN/DNS 不限流量、Pages 静态不限流、Workers 10 万次/天、R2 10 GB（免出站费）、D1 5 GB、Zero Trust 50 用户、Tunnel 免费 | R2 / Zero Trust 需绑卡；R2 超额按量计费 | [cloudflare.md](./docs/providers/cloudflare.md) |
+| **Cloudflare** | CDN/DNS 不限流量、Pages 静态不限流、Workers 10 万次/天、R2 10 GB（免出站费）、D1 5 GB、Realtime 1 TB、Zero Trust 50 用户、Tunnel 免费 | R2 / Zero Trust 需绑卡；R2 超额按量计费 | [cloudflare.md](./docs/providers/cloudflare.md) |
 | **Google（GCP / Firebase / Gemini）** | Cloud Run 200 万次/月、Compute Engine `e2-micro`、BigQuery 1 TiB/月、Firebase Auth 5 万 MAU、FCM 免费推送、Gemini API、Colab | GCP 需绑卡且部分服务限美国特定区域；Gemini 免费层数据可能用于训练 | [google.md](./docs/providers/google.md) |
 | **AWS** | Lambda 100 万次/月、DynamoDB 25 GB、CloudFront 50 GB/月、SQS/SNS 100 万次/月、Cognito 1 万 MAU；新账号最高 $200 赠金 | 需绑卡；升级付费计划后超额自动计费，建议配置 Budgets 告警 | [aws.md](./docs/providers/aws.md) |
-| **Microsoft Azure** | Static Web Apps 100 GB/月、Container Apps 18 万 vCPU-秒/月、Functions 100 万次/月、Cosmos DB、Azure DevOps 5 用户 | 需绑卡；Container Apps 需设缩容至 0 避免超额；学生可免卡领 $100 | [azure.md](./docs/providers/azure.md) |
+| **Microsoft Azure** | Static Web Apps 100 GB/月、Container Apps 18 万 vCPU-秒/月、Functions 100 万次/月、SQL Database 10 库/32 GB、Cosmos DB、DevOps 5 用户 | 需绑卡；Container Apps 需设缩容至 0 避免超额；学生可免卡领 $100 | [azure.md](./docs/providers/azure.md) |
 | **Oracle Cloud（OCI）** | Ampere ARM 虚拟机（1,500 OCPU 时 + 9,000 GB 时/月）、2 台 AMD Micro VM、200 GB 块存储、2 个自治数据库、**10 TB/月出站流量** | 需绑卡审核较严；仅限 Home Region；长期极低负载存在闲置回收风险 | [oracle.md](./docs/providers/oracle.md) |
 
 ---
@@ -202,9 +213,18 @@
 .
 ├── README.md                         # 根目录总览与目录索引（共 91 家厂商）
 └── docs/
-    ├── dev/                          # 零成本架构实战与选型指南（3 篇）
+    ├── dev/                          # 零成本架构实战与选型指南（12 篇）
+    │   ├── auth-and-email.md
+    │   ├── automation-cron-workflows.md
+    │   ├── database-selection.md
     │   ├── free-ai-api-guide.md
     │   ├── free-image-hosting.md
+    │   ├── maps-geo-ip.md
+    │   ├── messaging-push-rtc.md
+    │   ├── networking-tunnel-security.md
+    │   ├── observability-monitoring.md
+    │   ├── serverless-containers.md
+    │   ├── static-site-blog.md
     │   └── zero-cost-fullstack.md
     └── providers/                    # 91 家云厂商与开发服务免费额度文档（按字母排序）
         ├── ably.md

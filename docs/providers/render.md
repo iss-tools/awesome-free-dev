@@ -4,6 +4,7 @@
 
 > **说明**
 > - 官方定价与文档：[Render Pricing](https://render.com/pricing) · [Free 实例详细说明](https://render.com/docs/free)
+> - **绑卡与超额**：无需绑定信用卡即可部署免费静态站与 Web Service，超额后自动暂停不扣费（付费 Starter 实例从 $7/月起）。
 
 ---
 

@@ -4,7 +4,7 @@
 
 > **说明**
 > - 官方文档与源码：[Bark 官方使用文档](https://bark.day.app/) · [GitHub（iOS 客户端）](https://github.com/Finb/Bark) · [GitHub（bark-server 服务端）](https://github.com/Finb/bark-server)
-> - 客户端与官方公共推送服务器均为**完全免费开源**，也支持一键 Docker 私有部署。
+> - **绑卡与费用**：无需注册、无需绑卡，客户端与官方公共推送服务器均为**完全免费开源**，也支持一键 Docker 私有部署。
 
 ---
 

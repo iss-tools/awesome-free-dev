@@ -4,7 +4,7 @@
 
 > **说明**
 > - 官方定价与文档：[SonarQube Cloud Pricing](https://www.sonarsource.com/plans-and-pricing/sonarcloud/) · [官方文档](https://docs.sonarsource.com/sonarqube-cloud/)
-> - 开源公开仓库永久免费不限行数，私有仓库也已开放 **50,000 行代码免费额度**。
+> - **绑卡与商用**：无需绑定信用卡即可使用；开源公开仓库永久免费不限行数，私有仓库开放 **50,000 行代码免费额度**（支持小规模商业项目）。
 
 ---
 
