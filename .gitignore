@@ -2,6 +2,10 @@
 node_modules/
 .pnpm-store/
 
+# Deployment tool caches
+.vercel
+.wrangler/
+
 # Production builds & compile artifacts
 dist/
 build/

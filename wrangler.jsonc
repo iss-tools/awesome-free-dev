@@ -1,0 +1,12 @@
+{
+  "name": "awesome-free-dev",
+  "compatibility_date": "2026-12-03",
+  "build": {
+    "command": "cd app && npm ci && npm run build"
+  },
+  "assets": {
+    "directory": "./app/dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

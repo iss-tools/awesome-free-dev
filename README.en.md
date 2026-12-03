@@ -288,6 +288,14 @@ npm run check   # Run Astro / TypeScript diagnostics
 npm run build   # Build static output (with BM25 indexes, Sitemap, bilingual RSS)
 ```
 
+### Deploy to Cloudflare / Vercel
+
+Deployment configurations are included at the repository root (keep the platform Root Directory as `/` because `app/` reads `docs/` and `README*.md` from the parent directory during build):
+
+- **Vercel**: Configured via [vercel.json](./vercel.json) (`cd app && npm ci`, `cd app && npm run build`, output directory `app/dist`). Import the repository in Vercel to deploy, and optionally set `SITE_URL` for your custom domain.
+- **Cloudflare Workers Static Assets**: Configured via [wrangler.jsonc](./wrangler.jsonc) and [app/public/_headers](./app/public/_headers) (security & cache headers). Run `npx wrangler deploy` or connect the repo in the Cloudflare Dashboard.
+- **Cloudflare Pages**: If using Pages Git integration, set the build command to `cd app && npm ci && npm run build` and output directory to `app/dist` (`app/dist/_headers` is copied automatically).
+
 ---
 
 ## Contributing and Pull Request Guidelines

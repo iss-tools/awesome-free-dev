@@ -289,6 +289,14 @@ npm run check   # 执行 Astro / TypeScript 类型检查
 npm run build   # 生成纯静态产物（含 BM25 索引、Sitemap、双语 RSS）
 ```
 
+### 一键部署至 Cloudflare / Vercel
+
+仓库根目录已内置对应配置文件（`app/` 构建时会自动读取上一级目录的 `docs/` 与 `README*.md`，请保持平台 Root Directory 为仓库根目录 `/`）：
+
+- **Vercel**：已配置 [vercel.json](./vercel.json)（自动执行 `cd app && npm ci` 与 `cd app && npm run build`，产物目录 `app/dist`），关联 Git 仓库即可部署；如需自定义域名可配置环境变量 `SITE_URL`。
+- **Cloudflare Workers Static Assets**：已配置 [wrangler.jsonc](./wrangler.jsonc) 与 [app/public/_headers](./app/public/_headers)（静态资源缓存与安全响应头），可执行 `npx wrangler deploy` 或在 Cloudflare Dashboard 关联仓库自动构建部署。
+- **Cloudflare Pages**：若使用 Pages Git 集成，构建命令填写 `cd app && npm ci && npm run build`，构建输出目录填写 `app/dist`（同样会自动应用 `app/dist/_headers`）。
+
 ---
 
 ## 贡献指南与提交 PR 规范
