@@ -98,6 +98,12 @@ const rssHref = locale === "en" ? withBase("en/rss.xml") : withBase("rss.xml");
             本站域名为 <code>https://aibyte.me</code>，全部页面以实体 <code>.html</code> 静态文件构建，原生支持 Shiki 代码高亮、Mermaid 架构图与图片点击放大预览、<a href={rssHref}>RSS 订阅</a> 与 <a href={withBase("sitemap-index.xml")}>Sitemap</a>。关于本站完整的工程架构说明，可阅读
             <a href={localePath("zh", "posts/astro-bm25-static-blog/")}>《用 Astro 5 + 可分片 BM25 打造零后端双语技术博客与知识库》</a>。
           </p>
+
+          <h2>开源协议</h2>
+          <ul>
+            <li><strong>站点代码与构建脚本（<code>app/</code>）</strong>：采用 <code>MIT License</code> 开源，允许自由复用、修改与二次部署。</li>
+            <li><strong>博客文章、专题、方案比对与厂商文档（<code>docs/</code>）</strong>：采用 <code>CC BY-NC-SA 4.0</code>（署名-非商业性使用-相同方式共享 4.0 国际），转载或衍生分享须保留 <code>aibyte.me</code> 署名与原文链接，禁止用于商业售卖。</li>
+          </ul>
         </>
       ) : (
         <>
@@ -126,6 +132,12 @@ const rssHref = locale === "en" ? withBase("en/rss.xml") : withBase("rss.xml");
             Hosted at <code>https://aibyte.me</code>, every page compiles to explicit <code>.html</code> files with Shiki highlighting, interactive Mermaid/image zoom lightbox, <a href={rssHref}>RSS</a>, and <a href={withBase("sitemap-index.xml")}>Sitemap</a>. See
             <a href={localePath("en", "posts/astro-bm25-static-blog/")}>Building a Zero-Backend Bilingual Tech Blog & Knowledge Base with Astro 5 and Sharded BM25</a> for the full technical breakdown.
           </p>
+
+          <h2>Licensing</h2>
+          <ul>
+            <li><strong>Source code & tooling (<code>app/</code>)</strong>: Licensed under the <code>MIT License</code>.</li>
+            <li><strong>Articles, topic series, comparisons & guides (<code>docs/</code>)</strong>: Licensed under <code>CC BY-NC-SA 4.0</code> (Attribution-NonCommercial-ShareAlike 4.0 International); sharing or adaptation requires attribution to <code>aibyte.me</code> and non-commercial distribution under the same license.</li>
+          </ul>
         </>
       )}
     </div>

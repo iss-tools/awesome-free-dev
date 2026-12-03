@@ -13,6 +13,8 @@
     <img src="https://img.shields.io/badge/Site-Astro%205%20SSG-0284c7?style=flat-square" alt="Astro 5 SSG" />
     <img src="https://img.shields.io/badge/Search-Client%20BM25-7c3aed?style=flat-square" alt="Client BM25 Search" />
     <img src="https://img.shields.io/badge/Docs-ZH%20%2F%20EN-18181b?style=flat-square" alt="Bilingual ZH/EN" />
+    <img src="https://img.shields.io/badge/Code-MIT-0969da?style=flat-square" alt="Code: MIT" />
+    <img src="https://img.shields.io/badge/Content-CC%20BY--NC--SA%204.0-d97706?style=flat-square" alt="Content: CC BY-NC-SA 4.0" />
     <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Pages-24292f?style=flat-square" alt="GitHub Pages" />
   </p>
 </div>
@@ -311,5 +313,15 @@ npm run build   # 生成纯静态产物（含 BM25 索引、Sitemap、双语 RSS
 
 ## 免责声明
 
+- 本仓库及站点（`https://aibyte.me`）所有内容均由 AI 整理生成，不对正确性、完整性或时效性负责。
 - 各云厂商与开发服务的免费额度、免绑卡政策、休眠回收规则及商业用途限制均可能随时调整，请以文档中附带的官方定价/配额页面为准。
 - 对于需要绑定信用卡的服务，**强烈建议**在控制台启用预算告警（Budgets Alert）或硬限额（Hard Cap），避免因异常流量或误操作产生高额账单。
+
+---
+
+## 开源协议
+
+本仓库采用**代码与内容双协议**授权：
+
+- **站点代码与构建脚本**（`app/`、`.github/`）：采用 [MIT License](./LICENSE)，可自由用于搭建、修改或商业化自己的站点模板。
+- **博客文章、专题、方案比对与厂商文档**（`docs/`、`README*.md`、`assets/`）：采用 [CC BY-NC-SA 4.0](./LICENSE-CONTENT)（署名-非商业性使用-相同方式共享 4.0 国际），转载或衍生分享需保留 `aibyte.me` 署名与来源链接，禁止商业售卖，且衍生作品须沿用相同协议。
