@@ -109,6 +109,7 @@ export interface SiteCatalog {
   devGuidesBySlug: Map<string, DevGuideSummary>;
 }
 
+const USE_MEMORY_CACHE = !import.meta.env.DEV;
 const catalogCache = new Map<Locale, SiteCatalog>();
 const docsCache = new Map<string, Promise<FullDoc[]>>();
 const taxonomyCache = new Map<Locale, Promise<SiteTaxonomy>>();
@@ -170,8 +171,10 @@ function detectNoCardFriendly(highlights: string, caveats: string, rawDocText?: 
  * provider category taxonomy, dev guides list, provider highlights, and caveats.
  */
 export function getSiteCatalog(locale: Locale): SiteCatalog {
-  const cached = catalogCache.get(locale);
-  if (cached) return cached;
+  if (USE_MEMORY_CACHE) {
+    const cached = catalogCache.get(locale);
+    if (cached) return cached;
+  }
 
   const readmeFile = path.join(REPO_ROOT, locale === "en" ? "README.en.md" : "README.md");
   const content = fs.readFileSync(readmeFile, "utf-8");
@@ -261,7 +264,9 @@ export function getSiteCatalog(locale: Locale): SiteCatalog {
     providersBySlug,
     devGuidesBySlug,
   };
-  catalogCache.set(locale, catalog);
+  if (USE_MEMORY_CACHE) {
+    catalogCache.set(locale, catalog);
+  }
   return catalog;
 }
 
@@ -310,8 +315,10 @@ function asStringArray(val: unknown): string[] {
 
 export async function getAllDocs(locale: Locale, kind: DocKind): Promise<FullDoc[]> {
   const cacheKey = `${locale}:${kind}`;
-  const cached = docsCache.get(cacheKey);
-  if (cached) return cached;
+  if (USE_MEMORY_CACHE) {
+    const cached = docsCache.get(cacheKey);
+    if (cached) return cached;
+  }
 
   const promise = (async () => {
     const catalog = getSiteCatalog(locale);
@@ -468,7 +475,9 @@ export async function getAllDocs(locale: Locale, kind: DocKind): Promise<FullDoc
     return docs;
   })();
 
-  docsCache.set(cacheKey, promise);
+  if (USE_MEMORY_CACHE) {
+    docsCache.set(cacheKey, promise);
+  }
   return promise;
 }
 
@@ -483,8 +492,10 @@ export async function getAllPublishedDocs(locale: Locale): Promise<FullDoc[]> {
 }
 
 export async function getTopics(locale: Locale): Promise<TopicSeries[]> {
-  const cached = topicsCache.get(locale);
-  if (cached) return cached;
+  if (USE_MEMORY_CACHE) {
+    const cached = topicsCache.get(locale);
+    if (cached) return cached;
+  }
 
   const promise = (async () => {
     const topicDocs = await getAllDocs(locale, "topics");
@@ -514,13 +525,17 @@ export async function getTopics(locale: Locale): Promise<TopicSeries[]> {
     return Array.from(map.values());
   })();
 
-  topicsCache.set(locale, promise);
+  if (USE_MEMORY_CACHE) {
+    topicsCache.set(locale, promise);
+  }
   return promise;
 }
 
 export async function getTaxonomy(locale: Locale): Promise<SiteTaxonomy> {
-  const cached = taxonomyCache.get(locale);
-  if (cached) return cached;
+  if (USE_MEMORY_CACHE) {
+    const cached = taxonomyCache.get(locale);
+    if (cached) return cached;
+  }
 
   const promise = (async () => {
     const allDocs = await getAllPublishedDocs(locale);
@@ -578,7 +593,9 @@ export async function getTaxonomy(locale: Locale): Promise<SiteTaxonomy> {
     };
   })();
 
-  taxonomyCache.set(locale, promise);
+  if (USE_MEMORY_CACHE) {
+    taxonomyCache.set(locale, promise);
+  }
   return promise;
 }
 

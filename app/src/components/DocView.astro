@@ -86,46 +86,50 @@ const jsonLd = [
       currentCategoryId={doc.categoryId}
     />
 
-    <article class="min-w-0 flex-1 py-7 sm:py-9">
+    <article class="min-w-0 flex-1 py-6 sm:py-8">
       <!-- Plain Breadcrumb -->
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-faint)] mb-4">
-        <a href={localePath(locale, "")} class="hover:text-[var(--text)] transition-colors">{t.navHome}</a>
-        <span>/</span>
-        <a href={localePath(locale, `${doc.kind}/`)} class="hover:text-[var(--text)] transition-colors">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-[var(--text-faint)] mb-4 overflow-hidden">
+        <a href={localePath(locale, "")} class="shrink-0 hover:text-[var(--text)] transition-colors">{t.navHome}</a>
+        <span class="shrink-0">/</span>
+        <a href={localePath(locale, `${doc.kind}/`)} class="shrink-0 hover:text-[var(--text)] transition-colors">
           {sectionLabel}
         </a>
         {currentSeries && (
           <>
-            <span>/</span>
-            <a href={currentSeries.url} class="hover:text-[var(--text)] transition-colors">
+            <span class="shrink-0">/</span>
+            <a href={currentSeries.url} class="shrink-0 hover:text-[var(--text)] transition-colors">
               {currentSeries.title}
             </a>
           </>
         )}
-        <span>/</span>
-        <span class="text-[var(--text-muted)] font-medium">{doc.displayName}</span>
+        <span class="shrink-0">/</span>
+        <span class="text-[var(--text-muted)] font-medium truncate">{doc.displayName}</span>
       </nav>
 
       <!-- Document Header -->
-      <header class="mb-7 pb-6 border-b">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2.5 text-xs">
+      <header class="mb-6 pb-5 border-b">
+        <h1 class="text-xl sm:text-[1.5rem] font-bold tracking-tight text-[var(--text)] leading-[1.35]">
+          {doc.title}
+        </h1>
+
+        <div class="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[var(--text-faint)]">
           <a
             href={localePath(locale, `categories/${doc.categorySlug}/`)}
-            class="font-medium text-[var(--accent-text)] hover:underline"
+            class="inline-flex items-center px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium hover:opacity-85 transition-opacity"
           >
             {doc.categoryName}
           </a>
           {doc.pubDate && (
-            <span class="text-[var(--text-faint)] font-mono">
+            <span class="font-mono">
               {t.publishedAt} {doc.pubDate}
             </span>
           )}
           {doc.updatedDate && doc.updatedDate !== doc.pubDate && (
-            <span class="text-[var(--text-faint)] font-mono">
+            <span class="font-mono">
               · {t.updatedAt} {doc.updatedDate}
             </span>
           )}
-          <span class="text-[var(--text-faint)] font-mono">
+          <span class="font-mono">
             · {t.readingTime(doc.readingMinutes)}
           </span>
           {doc.noCardFriendly && (
@@ -135,16 +139,12 @@ const jsonLd = [
           )}
         </div>
 
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)] leading-snug">
-          {doc.title}
-        </h1>
-
         {doc.tags.length > 0 && (
-          <div class="mt-3 flex flex-wrap items-center gap-1.5">
+          <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
             {doc.tags.map((tag) => (
               <a
                 href={localePath(locale, `tags/${slugifyTaxonomy(tag)}/`)}
-                class="px-2 py-0.5 rounded border bg-[var(--bg-subtle)] text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-text)] hover:border-[var(--border-strong)] transition-colors"
+                class="px-2 py-0.5 rounded bg-[var(--bg-subtle)] border text-[11px] text-[var(--text-faint)] hover:text-[var(--accent-text)] hover:border-[var(--border-strong)] transition-colors"
               >
                 #{tag}
               </a>
