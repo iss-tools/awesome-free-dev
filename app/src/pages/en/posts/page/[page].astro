@@ -1,0 +1,40 @@
+---
+import PostsIndexView from "../../../../components/PostsIndexView.astro";
+import { getAllDocs, POSTS_PAGE_SIZE, type FullDoc } from "../../../../lib/content";
+
+export async function getStaticPaths() {
+  const allPosts = await getAllDocs("en", "posts");
+  const totalPages = Math.max(1, Math.ceil(allPosts.length / POSTS_PAGE_SIZE));
+  const paths = [];
+  for (let page = 2; page <= totalPages; page++) {
+    const start = (page - 1) * POSTS_PAGE_SIZE;
+    paths.push({
+      params: { page: String(page) },
+      props: {
+        posts: allPosts.slice(start, start + POSTS_PAGE_SIZE),
+        currentPage: page,
+        totalPages,
+        totalCount: allPosts.length,
+      },
+    });
+  }
+  return paths;
+}
+
+interface Props {
+  posts: FullDoc[];
+  currentPage: number;
+  totalPages: number;
+  totalCount: number;
+}
+
+const { posts, currentPage, totalPages, totalCount } = Astro.props;
+---
+
+<PostsIndexView
+  locale="en"
+  posts={posts}
+  currentPage={currentPage}
+  totalPages={totalPages}
+  totalCount={totalCount}
+/>

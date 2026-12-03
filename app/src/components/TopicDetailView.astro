@@ -1,0 +1,68 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { TopicSeries } from "../lib/content";
+import { localePath, UI, type Locale } from "../lib/i18n";
+
+export interface Props {
+  locale: Locale;
+  series: TopicSeries;
+}
+
+const { locale, series } = Astro.props;
+const t = UI[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  title={series.title}
+  description={series.description}
+  keywords={[series.title, t.navTopics, t.siteName]}
+  subPath={series.subPath}
+  activeNav="topics"
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-[var(--text-faint)] mb-4">
+      <a href={localePath(locale, "")} class="hover:text-[var(--text)]">{t.navHome}</a>
+      <span>/</span>
+      <a href={localePath(locale, "topics/")} class="hover:text-[var(--text)]">{t.navTopics}</a>
+      <span>/</span>
+      <span class="text-[var(--text-muted)] font-medium">{series.title}</span>
+    </nav>
+
+    <header class="pb-6 border-b mb-8">
+      <div class="flex items-center gap-3 text-xs font-mono text-[var(--text-faint)] mb-2">
+        <span>{t.badgeTopic}</span>
+        <span>·</span>
+        <span>{t.chaptersCount(series.chapters.length)}</span>
+        {series.updatedDate && (
+          <>
+            <span>·</span>
+            <span>{t.updatedAt} {series.updatedDate}</span>
+          </>
+        )}
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">{series.title}</h1>
+      <p class="mt-2.5 text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">{series.description}</p>
+    </header>
+
+    <ol class="space-y-3.5">
+      {series.chapters.map((ch, idx) => (
+        <li>
+          <a href={ch.url} class="surface-card group block p-5 rounded-lg">
+            <div class="flex items-center justify-between gap-2 text-xs font-mono text-[var(--text-faint)] mb-1.5">
+              <span>{locale === "zh" ? `第 ${idx + 1} 篇` : `Part ${idx + 1}`}</span>
+              <div class="flex items-center gap-2">
+                {ch.pubDate && <span>{ch.pubDate}</span>}
+                <span>· {t.readingTime(ch.readingMinutes)}</span>
+              </div>
+            </div>
+            <h2 class="text-base font-semibold text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors">
+              {ch.displayName}
+            </h2>
+            <p class="mt-1.5 text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">{ch.description}</p>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</BaseLayout>

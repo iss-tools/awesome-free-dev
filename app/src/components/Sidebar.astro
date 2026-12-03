@@ -1,0 +1,308 @@
+---
+import { getAllDocs, getSiteCatalog, getTopics } from "../lib/content";
+import { localePath, UI, type Locale } from "../lib/i18n";
+import type { DocKind } from "../lib/markdown";
+
+export interface Props {
+  locale: Locale;
+  currentKind: DocKind;
+  currentSlug?: string;
+  currentCategoryId?: string;
+}
+
+const { locale, currentKind, currentSlug, currentCategoryId } = Astro.props;
+const catalog = getSiteCatalog(locale);
+const [posts, topics] = await Promise.all([
+  getAllDocs(locale, "posts"),
+  getTopics(locale),
+]);
+const t = UI[locale];
+---
+
+<!-- Desktop Sidebar -->
+<aside class="hidden lg:block w-64 shrink-0 border-r pr-4 py-7 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto text-sm">
+  <div class="space-y-5">
+    <!-- Technical Posts group -->
+    <details class="group/sec" open={currentKind === "posts"}>
+      <summary class="flex items-center justify-between cursor-pointer font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text)] select-none py-1">
+        <span class="inline-flex items-center gap-1.5">
+          <svg class="w-3 h-3 text-[var(--text-faint)] transition-transform group-open/sec:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{t.sidebarPostsTitle}</span>
+        </span>
+        <span class="text-[11px] font-mono font-normal text-[var(--text-faint)]">{posts.length}</span>
+      </summary>
+      <ul class="mt-1.5 space-y-0.5 pl-2 border-l">
+        {posts.slice(0, 12).map((p) => {
+          const active = currentKind === "posts" && currentSlug === p.slug;
+          return (
+            <li>
+              <a
+                href={p.url}
+                class={`block px-2.5 py-1.5 rounded-md text-[13px] transition-colors truncate ${
+                  active
+                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                    : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]"
+                }`}
+                title={p.displayName}
+              >
+                {p.displayName}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+
+    <!-- Topics group -->
+    <details class="group/sec" open={currentKind === "topics"}>
+      <summary class="flex items-center justify-between cursor-pointer font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text)] select-none py-1">
+        <span class="inline-flex items-center gap-1.5">
+          <svg class="w-3 h-3 text-[var(--text-faint)] transition-transform group-open/sec:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{t.sidebarTopicsTitle}</span>
+        </span>
+        <span class="text-[11px] font-mono font-normal text-[var(--text-faint)]">{topics.length}</span>
+      </summary>
+      <div class="mt-1.5 space-y-2 pl-2 border-l">
+        {topics.map((series) => (
+          <div>
+            <a
+              href={series.url}
+              class="block px-2 py-1 text-xs font-semibold text-[var(--text)] hover:text-[var(--accent-text)] truncate"
+              title={series.title}
+            >
+              {series.title}
+            </a>
+            <ul class="space-y-0.5 pl-1">
+              {series.chapters.map((ch) => {
+                const active = currentKind === "topics" && currentSlug === ch.slug;
+                return (
+                  <li>
+                    <a
+                      href={ch.url}
+                      class={`block px-2 py-1 rounded-md text-[12.5px] transition-colors truncate ${
+                        active
+                          ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                          : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]"
+                      }`}
+                      title={ch.displayName}
+                    >
+                      {ch.displayName}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </details>
+
+    <!-- Dev Guides group -->
+    <details class="group/sec" open={currentKind === "dev"}>
+      <summary class="flex items-center justify-between cursor-pointer font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text)] select-none py-1">
+        <span class="inline-flex items-center gap-1.5">
+          <svg class="w-3 h-3 text-[var(--text-faint)] transition-transform group-open/sec:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{t.sidebarDevTitle}</span>
+        </span>
+        <span class="text-[11px] font-mono font-normal text-[var(--text-faint)]">
+          {catalog.devGuides.length}
+        </span>
+      </summary>
+      <ul class="mt-1.5 space-y-0.5 pl-2 border-l">
+        {catalog.devGuides.map((g) => {
+          const active = currentKind === "dev" && currentSlug === g.slug;
+          return (
+            <li>
+              <a
+                href={g.url}
+                class={`block px-2.5 py-1.5 rounded-md text-[13px] transition-colors truncate ${
+                  active
+                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                    : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]"
+                }`}
+                title={g.name}
+              >
+                {g.name}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+
+    <!-- Provider Categories -->
+    <div class="space-y-1.5">
+      <div class="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] pt-1">
+        {t.sidebarProvidersTitle}
+      </div>
+      {catalog.categories.map((cat) => {
+        const isCurrentCat = currentKind === "providers" && (currentCategoryId === cat.id || !currentSlug);
+        return (
+          <details class="group/cat" open={isCurrentCat}>
+            <summary class="flex items-center justify-between cursor-pointer text-[13px] font-medium text-[var(--text)] hover:text-[var(--accent-text)] select-none py-1">
+              <span class="inline-flex items-center gap-1.5 min-w-0 pr-2">
+                <svg class="w-3 h-3 text-[var(--text-faint)] shrink-0 transition-transform group-open/cat:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="truncate">{cat.order}. {cat.shortName}</span>
+              </span>
+              <span class="text-[11px] font-mono font-normal text-[var(--text-faint)] shrink-0">
+                {cat.providers.length}
+              </span>
+            </summary>
+            <ul class="mt-1 space-y-0.5 pl-2 border-l">
+              {cat.providers.map((p) => {
+                const active = currentKind === "providers" && currentSlug === p.slug;
+                return (
+                  <li>
+                    <a
+                      href={p.url}
+                      class={`block px-2.5 py-1 rounded-md text-[13px] transition-colors truncate ${
+                        active
+                          ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                          : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]"
+                      }`}
+                      title={p.name}
+                    >
+                      {p.name}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        );
+      })}
+    </div>
+  </div>
+</aside>
+
+<!-- Mobile Slide-over Drawer -->
+<div
+  id="mobile-sidebar-drawer"
+  class="fixed inset-0 z-50 hidden lg:hidden bg-black/45 backdrop-blur-xs"
+>
+  <div class="w-72 max-w-[84vw] h-full bg-[var(--bg)] border-r overflow-y-auto p-4 shadow-xl">
+    <div class="flex items-center justify-between pb-3 mb-3 border-b">
+      <span class="font-mono text-sm tracking-tight leading-none">
+        <span class="font-bold text-[var(--text)]">aibyte</span><span class="font-semibold text-[var(--accent-text)]">.me</span>
+      </span>
+      <button
+        type="button"
+        data-mobile-sidebar-close
+        class="px-2 py-1 rounded-md border bg-[var(--bg-subtle)] text-xs text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-3 mb-3 border-b text-xs font-medium">
+      <a href={localePath(locale, "")} class="text-[var(--text-muted)] hover:text-[var(--text)]">{t.navHome}</a>
+      <a href={localePath(locale, "posts/")} class="text-[var(--text-muted)] hover:text-[var(--text)]">{t.navPosts}</a>
+      <a href={localePath(locale, "topics/")} class="text-[var(--text-muted)] hover:text-[var(--text)]">{t.navTopics}</a>
+      <a href={localePath(locale, "dev/")} class="text-[var(--text-muted)] hover:text-[var(--text)]">{t.navDev}</a>
+      <a href={localePath(locale, "providers/")} class="text-[var(--text-muted)] hover:text-[var(--text)]">{t.navProviders}</a>
+      <a href={localePath(locale, "tags/")} class="text-[var(--text-muted)] hover:text-[var(--text)]">{t.navTags}</a>
+      <a href={localePath(locale, "archives/")} class="text-[var(--text-muted)] hover:text-[var(--text)]">{t.navArchives}</a>
+      <a href={localePath(locale, "about/")} class="text-[var(--text-muted)] hover:text-[var(--text)]">{t.navAbout}</a>
+    </div>
+
+    <div class="space-y-4 text-sm">
+      <details open={currentKind === "posts"}>
+        <summary class="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] py-1 cursor-pointer">
+          {t.sidebarPostsTitle} ({posts.length})
+        </summary>
+        <ul class="mt-1 space-y-0.5 pl-2 border-l">
+          {posts.slice(0, 12).map((p) => (
+            <li>
+              <a
+                href={p.url}
+                class={`block px-2 py-1.5 rounded-md text-xs ${
+                  currentKind === "posts" && currentSlug === p.slug
+                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                    : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                }`}
+              >
+                {p.displayName}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <details open={currentKind === "dev"}>
+        <summary class="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] py-1 cursor-pointer">
+          {t.sidebarDevTitle} ({catalog.devGuides.length})
+        </summary>
+        <ul class="mt-1 space-y-0.5 pl-2 border-l">
+          {catalog.devGuides.map((g) => (
+            <li>
+              <a
+                href={g.url}
+                class={`block px-2 py-1.5 rounded-md text-xs ${
+                  currentKind === "dev" && currentSlug === g.slug
+                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                    : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                }`}
+              >
+                {g.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      {catalog.categories.map((cat) => (
+        <details open={currentKind === "providers" && currentCategoryId === cat.id}>
+          <summary class="font-medium text-xs text-[var(--text)] py-1 cursor-pointer">
+            {cat.order}. {cat.shortName} ({cat.providers.length})
+          </summary>
+          <ul class="mt-1 space-y-0.5 pl-2 border-l">
+            {cat.providers.map((p) => (
+              <li>
+                <a
+                  href={p.url}
+                  class={`block px-2 py-1 rounded-md text-xs ${
+                    currentKind === "providers" && currentSlug === p.slug
+                      ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                      : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                  }`}
+                >
+                  {p.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  const drawer = document.getElementById("mobile-sidebar-drawer");
+  document.querySelectorAll("[data-mobile-sidebar-open]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      drawer?.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    });
+  });
+  document.querySelectorAll("[data-mobile-sidebar-close]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      drawer?.classList.add("hidden");
+      document.body.style.overflow = "";
+    });
+  });
+  drawer?.addEventListener("click", (e) => {
+    if (e.target === drawer) {
+      drawer.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+  });
+</script>

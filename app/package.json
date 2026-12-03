@@ -1,0 +1,33 @@
+{
+  "name": "awesome-free-dev-app",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.3.1",
+    "@shikijs/rehype": "^3.4.2",
+    "@tailwindcss/vite": "^4.1.7",
+    "astro": "^5.8.0",
+    "github-slugger": "^2.0.0",
+    "mermaid": "^11.6.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "shiki": "^3.4.2",
+    "tailwindcss": "^4.1.7",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.3"
+  }
+}

@@ -2,7 +2,7 @@
 
 > [中文](../../zh/dev/observability-monitoring.md) | **English**
 
-The biggest risks in production are silent failures: services going down unnoticed, errors occurring with no stack context, and scheduled backups failing silently. By combining the free observability tools below, you can build a zero-cost, production-grade monitoring stack covering **frontend error tracking, backend logs, metrics & traces, public uptime probes, and cron heartbeats**.
+The biggest risks in production are silent failures: services going down unnoticed, errors occurring with no stack context, and scheduled backups failing silently. Evaluated across **data retention, team seats, card gates, and overage protections**, these tools form a zero-cost stack covering **error tracking, backend logs, metrics/traces, uptime probes, and cron heartbeats**.
 
 ---
 
@@ -21,15 +21,15 @@ flowchart LR
 
 ---
 
-## 2. Selection Matrix Across 5 Monitoring Dimensions
+## 2. Multi-Dimensional Matrix Across 5 Monitoring Layers
 
-| Dimension | Top Free Picks | Core Free Quota | Key Gotchas | Details |
-| :--- | :--- | :--- | :--- | :--- |
-| **Full-Stack Error Tracking** | **PostHog** / **Sentry** | PostHog: **100k exceptions/mo** (unlimited seats); Sentry: 5,000 errors + 5M spans (1 user) | Pick Sentry if you rely heavily on solo source-map stack traces; pick PostHog for multi-person teams | [posthog.md](../providers/posthog.md) · [sentry.md](../providers/sentry.md) |
-| **High-Volume Application Logs** | **Axiom** | **500 GB/mo ingest**, 30-day retention, 25 GB storage, APL queries | Limited to 3 Datasets and max 256 fields per Dataset | [axiom.md](../providers/axiom.md) |
-| **Metrics & Distributed Traces** | **Grafana Cloud** | **10,000 active metric series** + **50 GB logs** + **50 GB traces** + **50 GB profiles** (14 days) | Never put `user_id` or `request_id` into Prometheus labels—it causes cardinality explosion | [grafana-cloud.md](../providers/grafana-cloud.md) |
-| **Uptime Probing & Status Pages** | **Better Stack** / **UptimeRobot** | Better Stack: 10 monitors (3-min interval + Slack); UptimeRobot: **50 monitors** (5-min interval, email only) | Pick Better Stack for polished status pages and Slack alerts; pick UptimeRobot for higher monitor count | [better-stack.md](../providers/better-stack.md) · [uptimerobot.md](../providers/uptimerobot.md) |
-| **Cron & Backup Heartbeats** | **Healthchecks.io** | **20 checks**, free Slack / Telegram / ntfy / Feishu & DingTalk webhooks | Ideal for catching silent crashes in private backup scripts (passive ping waiting) | [healthchecks.md](../providers/healthchecks.md) |
+| Dimension | Top Free Picks | Core Free Quota | Retention & Team Seats | Card & Key Gotchas | Docs & Official Links |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Error Tracking & Product Analytics** | **PostHog** / **Sentry** | PostHog: **1M events + 100k errors/mo**; Sentry: 5,000 errors + 5M spans | PostHog: **unlimited seats**; Sentry: 1 seat (90d) | Both card-free; Sentry for solo source-maps, PostHog for teams | [PostHog](../providers/posthog.md) ([Pricing](https://posthog.com/pricing)) · [Sentry](../providers/sentry.md) ([Pricing](https://sentry.io/pricing/)) |
+| **High-Volume Application Logs** | **Axiom** | **500 GB/mo ingest**, 25 GB storage, APL queries | **30-day retention**; unlimited users | Card-free; max 3 Datasets & 256 fields/Dataset | [Guide](../providers/axiom.md) · [Pricing](https://axiom.co/pricing) |
+| **Metrics & Distributed Traces** | **Grafana Cloud** | **10,000 active metrics** + **50 GB logs/traces/profiles** + 500 VUh k6 | **14-day retention**; up to 3 users | Card-free; never put `user_id`/`request_id` in Prometheus labels | [Guide](../providers/grafana-cloud.md) · [Pricing](https://grafana.com/pricing/) |
+| **Uptime Probing & Status Pages** | **Better Stack** / **UptimeRobot** | Better Stack: 10 monitors (3m + Slack); UptimeRobot: **50 monitors** (5m) | Better Stack includes status page; UptimeRobot email-only | Both card-free; Better Stack for Slack/look, UptimeRobot for scale | [Better Stack](../providers/better-stack.md) ([Pricing](https://betterstack.com/pricing)) · [UptimeRobot](../providers/uptimerobot.md) |
+| **Cron & Backup Heartbeats** | **Healthchecks.io** | **20 checks**, free Slack / Telegram / ntfy / Feishu & DingTalk webhooks | Stores last **100 pings**; open-source self-hostable | Card-free; best for catching silent backup crashes | [Guide](../providers/healthchecks.md) · [Pricing](https://healthchecks.io/pricing/) |
 
 ---
 
@@ -80,6 +80,20 @@ export default {
 
 1. **Filter Log Levels Before Ingestion**: In production, ship only `WARN` / `ERROR` and critical audit logs by default. High-frequency `DEBUG` logs and `/health` check noise can quickly exhaust Axiom's 256-field cap or Grafana Cloud's 50 GB limit.
 2. **Watch Out for Sleep-Preventing Uptime Probes**: Pinging [Render Free](../providers/render.md) or [Fly.io](../providers/fly-io.md) every 5 minutes with UptimeRobot prevents instances from sleeping, rapidly burning through your 750 hours or $5 monthly compute credit—reserve frequent probing for critical always-on services.
+
+---
+
+## 6. Referenced Providers & Official Links
+
+| Provider | Handbook Doc | Official Site & Pricing | Official Docs |
+| :--- | :--- | :--- | :--- |
+| **PostHog** | [posthog.md](../providers/posthog.md) | [Pricing](https://posthog.com/pricing) | [PostHog Docs](https://posthog.com/docs) |
+| **Sentry** | [sentry.md](../providers/sentry.md) | [Pricing](https://sentry.io/pricing/) | [Quotas Docs](https://docs.sentry.io/pricing/quotas/) |
+| **Axiom** | [axiom.md](../providers/axiom.md) | [Pricing](https://axiom.co/pricing) | [Limits Reference](https://axiom.co/docs/reference/limits) |
+| **Grafana Cloud** | [grafana-cloud.md](../providers/grafana-cloud.md) | [Pricing](https://grafana.com/pricing/) | [Cost Management Docs](https://grafana.com/docs/grafana-cloud/platform/cost-management-and-billing/) |
+| **Better Stack** | [better-stack.md](../providers/better-stack.md) | [Pricing](https://betterstack.com/pricing) | [Better Stack Docs](https://betterstack.com/docs/) |
+| **UptimeRobot** | [uptimerobot.md](../providers/uptimerobot.md) | [Pricing](https://uptimerobot.com/pricing/) | [Help Center](https://uptimerobot.com/help/) |
+| **Healthchecks.io** | [healthchecks.md](../providers/healthchecks.md) | [Pricing](https://healthchecks.io/pricing/) | [Healthchecks Docs](https://healthchecks.io/docs/) |
 
 ---
 

@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getTopics } from "../lib/content";
+import { UI, type Locale } from "../lib/i18n";
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const topics = await getTopics(locale);
+const t = UI[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.navTopics}
+  description={t.allTopicsMetaDesc}
+  keywords={[t.navTopics, t.siteName, "series"]}
+  subPath="topics/"
+  activeNav="topics"
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <header class="pb-5 border-b mb-8">
+      <div class="text-xs font-mono text-[var(--text-faint)] mb-2">
+        {t.badgeTopic} · {topics.length} {t.statTopics}
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">{t.sectionTopicsTitle}</h1>
+      <p class="mt-2 text-sm text-[var(--text-muted)]">{t.sectionTopicsSubtitle}</p>
+    </header>
+
+    <div class="space-y-6">
+      {topics.map((series) => (
+        <section class="surface-card rounded-lg p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+            <h2 class="text-lg font-bold text-[var(--text)]">
+              <a href={series.url} class="hover:text-[var(--accent-text)] transition-colors">
+                {series.title}
+              </a>
+            </h2>
+            <div class="flex items-center gap-3 text-xs font-mono text-[var(--text-faint)] shrink-0">
+              <span>{t.chaptersCount(series.chapters.length)}</span>
+              {series.updatedDate && <span>{series.updatedDate}</span>}
+            </div>
+          </div>
+          <p class="text-sm text-[var(--text-muted)] leading-relaxed mb-4">{series.description}</p>
+
+          <ol class="space-y-1.5 border-t pt-4 text-sm">
+            {series.chapters.map((ch, idx) => (
+              <li class="flex items-center justify-between gap-3">
+                <a href={ch.url} class="text-[var(--text)] hover:text-[var(--accent-text)] transition-colors truncate">
+                  <span class="font-mono text-xs text-[var(--text-faint)] mr-2">{String(idx + 1).padStart(2, "0")}.</span>
+                  {ch.displayName}
+                </a>
+                {ch.pubDate && <span class="text-xs font-mono text-[var(--text-faint)] shrink-0">{ch.pubDate}</span>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

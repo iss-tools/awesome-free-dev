@@ -1,16 +1,46 @@
-# Awesome Free Dev
+<div align="center">
+  <img src="./assets/banner.svg" alt="Awesome Free Dev Banner" width="100%" />
 
-> [中文](./README.md) | **English**
+  <h1>Awesome Free Dev</h1>
 
-A **curated handbook of free tiers from major cloud providers and developer services, paired with zero-cost production blueprints** for indie developers, open-source maintainers, and small-to-medium projects. Currently covers **91** global and China-region cloud and developer service providers, plus **12** domain-based zero-cost selection and implementation guides.
+  <p>
+    <a href="./README.md">中文</a> | <strong>English</strong>
+  </p>
 
-All provider docs follow a unified structure and link directly to official pricing and quota documentation under each service so you can quickly look up and verify the latest policies.
+  <p>
+    <img src="https://img.shields.io/badge/Providers-91-4f46e5?style=flat-square" alt="91 Providers" />
+    <img src="https://img.shields.io/badge/Comparisons-12-059669?style=flat-square" alt="12 Comparisons" />
+    <img src="https://img.shields.io/badge/Site-Astro%205%20SSG-0284c7?style=flat-square" alt="Astro 5 SSG" />
+    <img src="https://img.shields.io/badge/Search-Client%20BM25-7c3aed?style=flat-square" alt="Client BM25 Search" />
+    <img src="https://img.shields.io/badge/Docs-ZH%20%2F%20EN-18181b?style=flat-square" alt="Bilingual ZH/EN" />
+    <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Pages-24292f?style=flat-square" alt="GitHub Pages" />
+  </p>
+</div>
+
+A **curated handbook of free tiers from major cloud providers and developer services, paired with zero-cost solution comparisons** for indie developers, open-source maintainers, and small-to-medium projects. Currently covers **91** global and China-region cloud and developer service providers, plus **12** domain-based zero-cost selection and implementation guides.
+
+All provider docs follow a unified structure—explicitly calling out **credit card requirements, idle sleep policies, non-commercial limits, and overage billing risks**—with direct links to official pricing and quota documentation.
+
+---
+
+## Overview and Key Features
+
+- **Complete Bilingual Knowledge Base**: Maintained in Chinese (`docs/zh/`, default) and English (`docs/en/`) across **10 technical categories**, covering global clouds, China edge services, frontend/containers, databases/vector stores, push/RTC, workflows, security/tunneling, observability, AI inference, and geolocation.
+- **Scenario-Driven Solution Comparisons**: Beyond listing raw quotas, 12 domain comparisons (`docs/*/dev/`) provide architecture topologies (Mermaid), copy-paste templates, fallback chains, and abuse-prevention checklists.
+- **Zero-Backend Astro Static Site (`app/`)**: Automatically parses `README` files and `docs/` at build time to generate a modern documentation web app:
+  - Pure client-side bilingual **BM25 full-text search** directly in both the Hero search bar and the expanding top navbar.
+  - **Dark / Light theme**, one-click *No Card Required* filtering, full SEO metadata (`JSON-LD`, `hreflang`, `sitemap-index.xml`, bilingual `rss.xml`), and automated GitHub Pages deployment via `.github/workflows/deploy.yml`.
+
+<p align="center">
+  <img src="./assets/site-showcase.svg" alt="Documentation to Astro Static Site Pipeline" width="100%" />
+</p>
 
 ---
 
 ## Table of Contents
 
-- [Zero-Cost Architecture Guides (`docs/en/dev/`)](#zero-cost-architecture-guides-docsendev)
+- [Overview and Key Features](#overview-and-key-features)
+- [Zero-Cost Solution Comparisons (`docs/en/dev/`)](#zero-cost-solution-comparisons-docsendev)
 - [1. Cloud Platforms and Infrastructure (Global)](#1-cloud-platforms-and-infrastructure-global)
 - [2. Domestic Cloud Platforms and Edge Acceleration (China)](#2-domestic-cloud-platforms-and-edge-acceleration-china)
 - [3. Frontend Hosting, Containers, Git, and CI/Registries](#3-frontend-hosting-containers-git-and-ciregistries)
@@ -21,11 +51,13 @@ All provider docs follow a unified structure and link directly to official prici
 - [8. AI Inference, Compute, Agent Tools, and Model Hosting](#8-ai-inference-compute-agent-tools-and-model-hosting)
 - [9. Maps, Geolocation, and IP Intelligence](#9-maps-geolocation-and-ip-intelligence)
 - [10. Secrets Management, Code Security, and Static Site Utilities](#10-secrets-management-code-security-and-static-site-utilities)
-- [Directory Structure and Maintenance](#directory-structure-and-maintenance)
+- [Directory Structure and Local Development](#directory-structure-and-local-development)
+- [Contributing and Pull Request Guidelines](#contributing-and-pull-request-guidelines)
+- [Disclaimer](#disclaimer)
 
 ---
 
-## Zero-Cost Architecture Guides (`docs/en/dev/`)
+## Zero-Cost Solution Comparisons (`docs/en/dev/`)
 
 Side-by-side comparisons, composable architectures, and gotcha checklists organized by functional area (**12 guides** total):
 
@@ -209,18 +241,26 @@ Side-by-side comparisons, composable architectures, and gotcha checklists organi
 
 ---
 
-## Directory Structure and Maintenance
+## Directory Structure and Local Development
 
 ```text
 .
 ├── README.md                         # Overview & index in Chinese (default, 91 providers)
 ├── README.en.md                      # Overview & index in English (91 providers)
+├── CONTRIBUTING.md                   # Detailed contribution & PR guidelines
+├── assets/                           # README banner & architecture showcase graphics
+│   ├── banner.svg
+│   └── site-showcase.svg
+├── .github/
+│   ├── PULL_REQUEST_TEMPLATE.md      # Standard Pull Request checklist template
+│   └── workflows/deploy.yml          # GitHub Actions CI/CD workflow for GitHub Pages
+├── app/                              # Astro bilingual static site (Dark/Light, BM25 search, SEO, Sitemap, RSS)
 └── docs/
     ├── zh/                           # Chinese documentation (default)
-    │   ├── dev/                      # 12 zero-cost architecture & selection guides
+    │   ├── dev/                      # 12 zero-cost solution comparisons
     │   └── providers/                # 91 provider free-tier docs (alphabetical)
     └── en/                           # English documentation
-        ├── dev/                      # 12 zero-cost architecture & selection guides
+        ├── dev/                      # 12 zero-cost solution comparisons
         │   ├── auth-and-email.md
         │   ├── automation-cron-workflows.md
         │   ├── database-selection.md
@@ -236,4 +276,39 @@ Side-by-side comparisons, composable architectures, and gotcha checklists organi
         └── providers/                # 91 provider free-tier docs (alphabetical)
 ```
 
-> Provider free-tier policies and quotas change periodically. If you spot outdated numbers or broken URLs, please verify against the official pricing/quota links inside each doc and submit a pull request.
+### Run the Astro Site Locally (Node.js 20+ / 22)
+
+```bash
+cd app
+npm install
+npm run dev     # Local preview at http://localhost:4321
+npm run check   # Run Astro / TypeScript diagnostics
+npm run build   # Build static output (with BM25 indexes, Sitemap, bilingual RSS)
+```
+
+---
+
+## Contributing and Pull Request Guidelines
+
+Contributions are welcome! Whether you are adding a newly discovered free tier, updating changed limits, or polishing the Astro site, please see [CONTRIBUTING.md](./CONTRIBUTING.md) and follow these rules:
+
+1. **Branches and Commit Conventions**
+   - Use descriptive branches such as `docs/add-<provider>`, `docs/update-<provider>`, `docs/dev-<topic>`, `feat/<name>`, or `fix/<issue>`.
+   - Follow **Conventional Commits**:
+     - `docs(provider): add <name>` / `docs(provider): update <name> free quota`
+     - `docs(dev): improve <topic> comparison`
+     - `feat(app): ...` / `fix(app): ...` / `style(app): ...`
+2. **Documentation and Bilingual Sync Standards**
+   - **Verify against official docs**: Every quota, expiration window, regional limitation, commercial restriction, and credit-card requirement must be backed by direct official pricing/quota URLs.
+   - **Sync ZH and EN**: Update both `docs/zh/` and `docs/en/` along with the summary tables in `README.md` and `README.en.md`.
+   - **Preserve heading structure**: Use lowercase `kebab-case.md` filenames. Keep `## 1.` through `## 10.` strictly for the 10 provider categories and do not add leading numbers to other `##` headings so `app/` catalog parsing remains intact.
+3. **Pre-PR Verification**
+   - Run `cd app && npm run check && npm run build` locally to confirm zero type errors and clean static generation.
+   - Fill out the checklist in [.github/PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md) with official reference links when opening your PR.
+
+---
+
+## Disclaimer
+
+- Free-tier quotas, card verification rules, idle suspension windows, and commercial usage policies change periodically—always verify against the official pricing links inside each guide before deploying production workloads.
+- For services requiring a payment method on file, **configure billing budgets, alerts, or hard spending caps** right away to avoid unexpected overage charges.

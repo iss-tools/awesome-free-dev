@@ -1,0 +1,16 @@
+---
+import PostsIndexView from "../../../components/PostsIndexView.astro";
+import { getAllDocs, POSTS_PAGE_SIZE } from "../../../lib/content";
+
+const allPosts = await getAllDocs("en", "posts");
+const totalPages = Math.max(1, Math.ceil(allPosts.length / POSTS_PAGE_SIZE));
+const pagePosts = allPosts.slice(0, POSTS_PAGE_SIZE);
+---
+
+<PostsIndexView
+  locale="en"
+  posts={pagePosts}
+  currentPage={1}
+  totalPages={totalPages}
+  totalCount={allPosts.length}
+/>

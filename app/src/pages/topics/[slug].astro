@@ -1,0 +1,42 @@
+---
+import DocView from "../../components/DocView.astro";
+import TopicDetailView from "../../components/TopicDetailView.astro";
+import { getAllDocs, getTopics, type FullDoc, type TopicSeries } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const [seriesList, chapters] = await Promise.all([
+    getTopics("zh"),
+    getAllDocs("zh", "topics"),
+  ]);
+
+  const paths: Array<{ params: { slug: string }; props: { series?: TopicSeries; doc?: FullDoc } }> = [];
+  const usedSlugs = new Set<string>();
+
+  for (const series of seriesList) {
+    usedSlugs.add(series.slug);
+    paths.push({
+      params: { slug: series.slug },
+      props: { series },
+    });
+  }
+
+  for (const doc of chapters) {
+    if (usedSlugs.has(doc.slug)) continue;
+    paths.push({
+      params: { slug: doc.slug },
+      props: { doc },
+    });
+  }
+
+  return paths;
+}
+
+interface Props {
+  series?: TopicSeries;
+  doc?: FullDoc;
+}
+
+const { series, doc } = Astro.props;
+---
+
+{series ? <TopicDetailView locale="zh" series={series} /> : doc && <DocView doc={doc} />}

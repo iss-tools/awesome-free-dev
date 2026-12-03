@@ -1,0 +1,20 @@
+---
+import DocView from "../../components/DocView.astro";
+import { getAllDocs, type FullDoc } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const docs = await getAllDocs("zh", "posts");
+  return docs.map((doc) => ({
+    params: { slug: doc.slug },
+    props: { doc },
+  }));
+}
+
+interface Props {
+  doc: FullDoc;
+}
+
+const { doc } = Astro.props;
+---
+
+<DocView doc={doc} />

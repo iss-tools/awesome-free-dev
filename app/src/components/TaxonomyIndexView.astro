@@ -1,0 +1,61 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getTaxonomy } from "../lib/content";
+import { UI, type Locale } from "../lib/i18n";
+
+export interface Props {
+  locale: Locale;
+  mode: "categories" | "tags";
+}
+
+const { locale, mode } = Astro.props;
+const t = UI[locale];
+const taxonomy = await getTaxonomy(locale);
+const groups = mode === "categories" ? taxonomy.categories : taxonomy.tags;
+const title = mode === "categories" ? t.sectionCategoriesTitle : t.sectionTagsTitle;
+const subtitle = mode === "categories" ? t.sectionCategoriesSubtitle : t.sectionTagsSubtitle;
+---
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={subtitle}
+  keywords={[title, t.siteName]}
+  subPath={`${mode}/`}
+  activeNav={mode}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <header class="pb-5 border-b mb-8">
+      <div class="text-xs font-mono text-[var(--text-faint)] mb-2">
+        {mode === "categories" ? t.navCategories : t.navTags} · {groups.length}
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">{title}</h1>
+      <p class="mt-2 text-sm text-[var(--text-muted)]">{subtitle}</p>
+    </header>
+
+    {mode === "categories" ? (
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        {groups.map((g) => (
+          <a href={g.url} class="surface-card group p-4 rounded-lg flex items-center justify-between gap-3">
+            <span class="font-medium text-sm text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors truncate">
+              {g.name}
+            </span>
+            <span class="font-mono text-xs text-[var(--text-faint)] shrink-0">{g.count}</span>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="flex flex-wrap gap-2">
+        {groups.map((g) => (
+          <a
+            href={g.url}
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border bg-[var(--bg-elevated)] text-sm text-[var(--text-muted)] hover:text-[var(--accent-text)] hover:border-[var(--border-strong)] transition-colors"
+          >
+            <span>#{g.name}</span>
+            <span class="font-mono text-xs text-[var(--text-faint)]">({g.count})</span>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>

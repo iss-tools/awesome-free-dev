@@ -2,7 +2,7 @@
 
 > [中文](../../zh/dev/auth-and-email.md) | **English**
 
-User sign-up and login, password recovery, social OAuth, and transactional email delivery are essential building blocks for almost every SaaS and indie app. This guide outlines selection strategies for mainstream free identity (IDaaS) and email providers, anti-spam DNS templates for custom domains, and rate-limiting patterns to protect verification code endpoints.
+User sign-up and login, password recovery, social OAuth, and transactional email delivery are essential building blocks for almost every SaaS and indie app. This guide compares mainstream free IDaaS and email solutions across **MAU caps, MFA/SSO support, sleep & card gates, daily/monthly send caps, and custom domains**, paired with DNS and anti-abuse templates.
 
 ---
 
@@ -20,29 +20,29 @@ flowchart LR
 
 ---
 
-## 2. Free User Authentication (Auth) Providers Comparison
+## 2. Free User Authentication (Auth) Multi-Dimensional Comparison
 
-| Provider | Free User Quota | Key Highlights | Main Limitations | Details |
-| :--- | :--- | :--- | :--- | :--- |
-| **Clerk** | **50,000 MRU / app** (unlimited apps) | Most polished pre-built Next.js / React UI components; billed by Monthly Retained Users | Shows "Secured by Clerk" badge; no MFA / Passkeys / SSO on free tier | [clerk.md](../providers/clerk.md) |
-| **Auth0** | **25,000 MAU** | Includes **1 Enterprise SSO (SAML/OIDC)** and 5 Organizations for free | Management API limited to 2 req/s; monthly cap on M2M tokens | [auth0.md](../providers/auth0.md) |
-| **Appwrite Auth** | **75,000 MAU** | All-in-one open-source BaaS with team permissions and multi-platform SDKs | Free projects auto-pause after 7 days of inactivity | [appwrite.md](../providers/appwrite.md) |
-| **Supabase Auth** | **50,000 MAU** | Native deep integration with PostgreSQL Row Level Security (RLS) | Free projects auto-pause after 7 days of inactivity | [supabase.md](../providers/supabase.md) |
-| **Firebase Auth** | **50,000 MAU** | Most mature integration for mobile apps (iOS/Android/Flutter); no auto-sleep | SMS phone authentication has regional restrictions and low free quotas | [google.md](../providers/google.md) |
-| **AWS Cognito** | **10,000 MAU** (Always Free) | Deep integration with AWS IAM / API Gateway; strong enterprise compliance | Complex console setup; higher effort to customize frontend UI | [aws.md](../providers/aws.md) |
+| Provider | Free User Quota | Social OAuth / SSO Features | Sleep Policy & Limitations | Card & Portability | Docs & Official Links |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Clerk** | **50,000 MRU / app** | Most polished React/Next.js pre-built UI & social OAuth | "Secured by Clerk" badge; no MFA / Passkeys / SSO on free tier | No card; user export OK | [Guide](../providers/clerk.md) · [Pricing](https://clerk.com/pricing) |
+| **Auth0** | **25,000 MAU** | Includes **1 Enterprise SSO (SAML/OIDC)** & 5 Organizations | Management API 2 req/s; monthly M2M token cap | No card; standard OIDC | [Guide](../providers/auth0.md) · [Pricing](https://auth0.com/pricing) |
+| **Appwrite Auth** | **75,000 MAU** | All-in-one open-source BaaS, teams & multi-platform SDKs | Projects **auto-pause after 7 days idle** | No card; self-hostable | [Guide](../providers/appwrite.md) · [Pricing](https://appwrite.io/pricing) |
+| **Supabase Auth** | **50,000 MAU** | Native integration with PostgreSQL Row Level Security (RLS) | Projects **auto-pause after 7 days idle** | No card; standard PG table | [Guide](../providers/supabase.md) · [Pricing](https://supabase.com/pricing) |
+| **Firebase Auth** | **50,000 MAU** | Most mature mobile SDKs (iOS/Android/Flutter); no sleep | SMS login has regional limits and small free quota | Card-free base (card for SMS) | [Guide](../providers/google.md) · [Pricing](https://firebase.google.com/pricing) |
+| **AWS Cognito** | **10,000 MAU** (Always Free) | Deep AWS IAM / API Gateway integration, enterprise compliance | Complex console setup & higher frontend UI effort | Card required | [Guide](../providers/aws.md) · [Free Tier](https://aws.amazon.com/free/) |
 
 > **Zero-Lock-In Self-Hosted Alternative**: If you want full ownership of your user tables and want to avoid future MAU-based billing altogether, consider open-source libraries like **Better Auth** or **Auth.js**, storing users and sessions directly in [Neon](../providers/neon.md), [Turso](../providers/turso.md), or [Cloudflare D1](../providers/cloudflare.md).
 
 ---
 
-## 3. Free Email Sending & Receiving Providers Comparison
+## 3. Free Email Sending & Receiving Multi-Dimensional Comparison
 
-| Use Case / Platform | Free Quota | Core Features | Main Limitations | Details |
-| :--- | :--- | :--- | :--- | :--- |
-| **Resend** (Sending API) | **3,000 emails/mo**, 3 custom domains | Best modern developer API experience, native React Email support, high deliverability | **Hard cap of 100 emails/day** (excess requests error out rather than queue) | [resend.md](../providers/resend.md) |
-| **Brevo** (SMTP / API) | **300 emails/day** (~9,000/mo), 100k contacts | 3x Resend's daily limit; supports both traditional **SMTP relay** and REST API | Marketing emails include "Sent with Brevo" branding | [brevo.md](../providers/brevo.md) |
-| **OneSignal Email** | **10,000 emails/mo** | Great for unified orchestration with Web Push and marketing journeys | Geared toward marketing campaigns; prefer Resend/Brevo for transactional mail | [onesignal.md](../providers/onesignal.md) |
-| **Cloudflare Email Routing** (Inbound Forwarding) | **Unlimited** inbound emails & routing rules | Build custom domain inboxes (e.g., `hi@yourdomain.com`) at zero cost, with Email Workers automation | Free sending is limited to verified addresses in your account; not for outbound broadcasts | [cloudflare.md](../providers/cloudflare.md) |
+| Use Case / Platform | Free Quota | Custom Domains & Protocols | Main Limits & Branding | Card Required | Docs & Official Links |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Resend** (Sending API) | **3,000 emails/mo**, 3 domains | REST API + SMTP + React Email, top deliverability | **Hard cap of 100 emails/day** (errors when hit); 1-day log retention | No card | [Guide](../providers/resend.md) · [Pricing](https://resend.com/pricing) |
+| **Brevo** (SMTP / API) | **300 emails/day** (~9,000/mo) | Supports **SMTP relay** + REST API, 100k contacts | Marketing emails include "Sent with Brevo" badge | No card | [Guide](../providers/brevo.md) · [Pricing](https://www.brevo.com/pricing/) |
+| **OneSignal Email** | **10,000 emails/mo** | Unified orchestration with Web Push & marketing journeys | Geared toward marketing; prefer Resend/Brevo for OTPs | No card | [Guide](../providers/onesignal.md) · [Pricing](https://onesignal.com/pricing) |
+| **Cloudflare Email Routing** (Inbound) | **Unlimited** inbound forwarding rules | Free custom inboxes (`hi@yourdomain.com`) + Email Workers | Inbound forwarding & automation only; not for bulk outbound | No card | [Guide](../providers/cloudflare.md) · [Plans](https://www.cloudflare.com/plans/) |
 
 ---
 
@@ -93,6 +93,19 @@ export async function sendOtpHandler(ip: string, email: string, turnstileToken: 
 
 1. **Fallback for the 100/day traffic spike limit**: If a product launch causes daily sign-ups to exceed Resend's 100-email/day hard cap, catch the rate-limit error in your mail wrapper and automatically fail over to **[Brevo](../providers/brevo.md)** (300/day), smoothly expanding your free daily capacity to 400 emails/day.
 2. **Avoid burning production quota during local testing**: Configure your email layer to log to the console or use Mailpit / Resend test addresses in local development so automated tests never exhaust your production quota.
+
+---
+
+## 6. Referenced Providers & Official Links
+
+| Provider | Handbook Doc | Official Site & Pricing | Official Docs |
+| :--- | :--- | :--- | :--- |
+| **Clerk** | [clerk.md](../providers/clerk.md) | [Pricing](https://clerk.com/pricing) | [Auth Overview](https://clerk.com/docs/authentication/overview) |
+| **Auth0** | [auth0.md](../providers/auth0.md) | [Pricing](https://auth0.com/pricing) | [Identity Docs](https://auth0.com/docs/authenticate/identity-providers) |
+| **Appwrite / Supabase** | [appwrite.md](../providers/appwrite.md) · [supabase.md](../providers/supabase.md) | [Appwrite](https://appwrite.io/pricing) · [Supabase](https://supabase.com/pricing) | [Appwrite Auth](https://appwrite.io/docs/products/auth) · [Supabase Billing](https://supabase.com/docs/guides/platform/billing-on-supabase) |
+| **Google Firebase / AWS** | [google.md](../providers/google.md) · [aws.md](../providers/aws.md) | [Firebase](https://firebase.google.com/pricing) · [AWS Free](https://aws.amazon.com/free/) | [AWS Free Docs](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-free-tier.html) |
+| **Resend / Brevo** | [resend.md](../providers/resend.md) · [brevo.md](../providers/brevo.md) | [Resend](https://resend.com/pricing) · [Brevo](https://www.brevo.com/pricing/) | [Resend Docs](https://resend.com/docs/introduction) · [Brevo Docs](https://developers.brevo.com/docs/getting-started) |
+| **OneSignal / Cloudflare / Upstash** | [onesignal.md](../providers/onesignal.md) · [cloudflare.md](../providers/cloudflare.md) · [upstash.md](../providers/upstash.md) | [OneSignal](https://onesignal.com/pricing) · [Cloudflare](https://www.cloudflare.com/plans/) · [Upstash](https://upstash.com/pricing) | [OneSignal Docs](https://documentation.onesignal.com/) · [Upstash Docs](https://upstash.com/docs/introduction) |
 
 ---
 

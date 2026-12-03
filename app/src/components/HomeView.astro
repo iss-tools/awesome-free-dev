@@ -1,0 +1,292 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getAllDocs, getSiteCatalog, getTaxonomy, getTopics, slugifyTaxonomy } from "../lib/content";
+import { localePath, UI, type Locale } from "../lib/i18n";
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const catalog = getSiteCatalog(locale);
+const [posts, topics, taxonomy] = await Promise.all([
+  getAllDocs(locale, "posts"),
+  getTopics(locale),
+  getTaxonomy(locale),
+]);
+
+const t = UI[locale];
+const totalProviders = catalog.providersBySlug.size;
+const totalGuides = catalog.devGuides.length;
+const totalPosts = posts.length;
+
+const keywords =
+  locale === "zh"
+    ? ["个人技术博客", "免费额度", "Free Tier", "Cloudflare", "Neon", "Astro", "方案比对", "独立开发"]
+    : ["personal tech blog", "free tier", "Cloudflare", "Neon", "Astro", "solution comparisons", "indie developer"];
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.siteName}
+  description={t.heroDesc}
+  keywords={keywords}
+  subPath=""
+  activeNav="home"
+>
+  <h1 class="sr-only">{t.siteName}</h1>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+    <!-- Section 1: Latest Technical Posts + Featured Topics & Top Tags -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+      <div class="lg:col-span-2">
+        <div class="flex items-end justify-between gap-2 pb-3.5 border-b mb-5">
+          <div>
+            <h2 class="text-xl font-bold tracking-tight text-[var(--text)]">{t.sectionPostsTitle}</h2>
+            <p class="mt-1 text-sm text-[var(--text-muted)]">{t.sectionPostsSubtitle}</p>
+          </div>
+          <a href={localePath(locale, "posts/")} class="text-xs font-medium text-[var(--accent-text)] hover:underline shrink-0">
+            {t.viewAllPosts} ({totalPosts}) →
+          </a>
+        </div>
+
+        <div class="divide-y border-b">
+          {posts.slice(0, 6).map((post) => (
+            <article class="py-4 first:pt-0">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-faint)] mb-1.5">
+                {post.pubDate && <time class="font-mono">{post.pubDate}</time>}
+                <a
+                  href={localePath(locale, `categories/${post.categorySlug}/`)}
+                  class="text-[var(--accent-text)] hover:underline font-medium"
+                >
+                  {post.categoryName}
+                </a>
+                <span class="font-mono">{t.readingTime(post.readingMinutes)}</span>
+              </div>
+              <h3 class="text-base font-semibold text-[var(--text)] leading-snug">
+                <a href={post.url} class="hover:text-[var(--accent-text)] transition-colors">
+                  {post.displayName}
+                </a>
+              </h3>
+              <p class="mt-1.5 text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed line-clamp-2">
+                {post.description}
+              </p>
+              {post.tags.length > 0 && (
+                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                  {post.tags.map((tag) => (
+                    <a
+                      href={localePath(locale, `tags/${slugifyTaxonomy(tag)}/`)}
+                      class="px-1.5 py-0.5 rounded border bg-[var(--bg-subtle)] text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"
+                    >
+                      #{tag}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <!-- Right Column: Topics + Hot Tags -->
+      <aside class="space-y-8">
+        <div>
+          <div class="flex items-end justify-between pb-3 border-b mb-4">
+            <h2 class="text-base font-bold text-[var(--text)]">{t.sectionTopicsTitle}</h2>
+            <a href={localePath(locale, "topics/")} class="text-xs text-[var(--accent-text)] hover:underline">
+              {t.viewAllTopics} →
+            </a>
+          </div>
+          <div class="space-y-3">
+            {topics.map((series) => (
+              <a href={series.url} class="surface-card block p-4 rounded-lg group">
+                <div class="flex items-center justify-between text-[11px] font-mono text-[var(--text-faint)] mb-1">
+                  <span>{t.badgeTopic}</span>
+                  <span>{t.chaptersCount(series.chapters.length)}</span>
+                </div>
+                <div class="font-semibold text-sm text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors">
+                  {series.title}
+                </div>
+                <p class="mt-1.5 text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2">
+                  {series.description}
+                </p>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-end justify-between pb-3 border-b mb-3.5">
+            <h2 class="text-base font-bold text-[var(--text)]">{t.sectionTagsTitle}</h2>
+            <a href={localePath(locale, "tags/")} class="text-xs text-[var(--accent-text)] hover:underline">
+              {t.filterAll} ({taxonomy.tags.length}) →
+            </a>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            {taxonomy.tags.slice(0, 18).map((tg) => (
+              <a
+                href={tg.url}
+                class="px-2 py-1 rounded-md border bg-[var(--bg-subtle)] text-xs text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+              >
+                #{tg.name} <span class="font-mono text-[10px] opacity-70">({tg.count})</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Section 2: Solution Comparisons -->
+    <section>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b mb-6">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight text-[var(--text)]">{t.sectionDevTitle}</h2>
+          <p class="mt-1 text-sm text-[var(--text-muted)]">{t.sectionDevSubtitle}</p>
+        </div>
+        <a href={localePath(locale, "dev/")} class="text-xs font-medium text-[var(--accent-text)] hover:underline shrink-0">
+          {t.viewAllDev} ({totalGuides}) →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {catalog.devGuides.slice(0, 6).map((guide, idx) => (
+          <a href={guide.url} class="surface-card group flex flex-col justify-between p-4.5 rounded-lg">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-mono text-[var(--text-faint)]">#{String(idx + 1).padStart(2, "0")}</span>
+                <span class="text-xs text-[var(--text-faint)] group-hover:text-[var(--accent-text)] transition-colors" aria-hidden="true">→</span>
+              </div>
+              <h3 class="font-semibold text-[15px] text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors leading-snug">
+                {guide.name}
+              </h3>
+              <p class="mt-2 text-xs text-[var(--text-muted)] leading-relaxed line-clamp-3">{guide.summary}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Section 3: Provider Free-Tier Catalog with Instant Filter -->
+    <section id="providers-catalog">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b mb-5">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight text-[var(--text)]">{t.sectionProvidersTitle}</h2>
+          <p class="mt-1 text-sm text-[var(--text-muted)]">{t.sectionProvidersSubtitle}</p>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer select-none px-3 py-1.5 rounded-md border bg-[var(--bg-subtle)] transition-colors">
+          <input id="home-nocard-toggle" type="checkbox" class="rounded cursor-pointer" />
+          <span>{t.filterNoCard}</span>
+        </label>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 mb-8" id="home-category-tabs">
+        <button
+          type="button"
+          data-cat-filter="all"
+          class="cat-pill px-3 py-1.5 rounded-md text-xs font-medium border bg-[var(--text)] text-[var(--bg)] border-transparent cursor-pointer transition-colors"
+        >
+          {t.filterAll} ({totalProviders})
+        </button>
+        {catalog.categories.map((cat) => (
+          <button
+            type="button"
+            data-cat-filter={cat.id}
+            class="cat-pill px-3 py-1.5 rounded-md text-xs font-medium border bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] cursor-pointer transition-colors"
+          >
+            {cat.order}. {cat.shortName} ({cat.providers.length})
+          </button>
+        ))}
+      </div>
+
+      <div class="space-y-10" id="home-provider-sections">
+        {catalog.categories.map((cat) => (
+          <div data-cat-section={cat.id} class="space-y-3.5">
+            <div class="flex items-center justify-between border-b pb-2">
+              <h3 class="text-base font-semibold text-[var(--text)]">
+                <span class="font-mono text-xs text-[var(--text-faint)] mr-1.5">{String(cat.order).padStart(2, "0")}.</span>
+                {cat.name}
+              </h3>
+              <span class="text-xs font-mono text-[var(--text-faint)]">{t.categoryCount(cat.providers.length)}</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {cat.providers.map((p) => (
+                <a
+                  href={p.url}
+                  data-provider-card
+                  data-nocard={p.noCardFriendly ? "true" : "false"}
+                  class="surface-card group flex flex-col justify-between p-4 rounded-lg"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="font-semibold text-[15px] text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors truncate">
+                        {p.name}
+                      </span>
+                      {p.noCardFriendly && (
+                        <span class="shrink-0 px-1.5 py-0.5 text-[10px] font-medium rounded border border-[var(--success)]/30 bg-[var(--success-soft)] text-[var(--success)]">
+                          {t.filterNoCard}
+                        </span>
+                      )}
+                    </div>
+                    <p class="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-3">{p.highlights}</p>
+                  </div>
+                  {p.caveats && (
+                    <p class="mt-3 pt-2 border-t text-[11px] text-[var(--text-faint)] leading-relaxed line-clamp-2">{p.caveats}</p>
+                  )}
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>("#home-category-tabs button[data-cat-filter]"));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>("#home-provider-sections [data-cat-section]"));
+  const noCardCheckbox = document.getElementById("home-nocard-toggle") as HTMLInputElement | null;
+
+  let activeCat = "all";
+
+  function applyFilters() {
+    const onlyNoCard = Boolean(noCardCheckbox?.checked);
+
+    tabs.forEach((btn) => {
+      const isActive = btn.dataset.catFilter === activeCat;
+      btn.classList.toggle("bg-[var(--text)]", isActive);
+      btn.classList.toggle("text-[var(--bg)]", isActive);
+      btn.classList.toggle("border-transparent", isActive);
+      btn.classList.toggle("bg-[var(--bg-elevated)]", !isActive);
+      btn.classList.toggle("text-[var(--text-muted)]", !isActive);
+    });
+
+    sections.forEach((sec) => {
+      const catMatch = activeCat === "all" || sec.dataset.catSection === activeCat;
+      if (!catMatch) {
+        sec.classList.add("hidden");
+        return;
+      }
+
+      const cards = Array.from(sec.querySelectorAll<HTMLElement>("[data-provider-card]"));
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const show = !onlyNoCard || card.dataset.nocard === "true";
+        card.classList.toggle("hidden", !show);
+        if (show) visibleCount++;
+      });
+      sec.classList.toggle("hidden", visibleCount === 0);
+    });
+  }
+
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCat = btn.dataset.catFilter || "all";
+      applyFilters();
+    });
+  });
+
+  noCardCheckbox?.addEventListener("change", applyFilters);
+</script>

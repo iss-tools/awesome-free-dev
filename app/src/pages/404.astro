@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localePath } from "../lib/i18n";
+---
+
+<BaseLayout
+  locale="zh"
+  title="404 - 页面未找到"
+  description="请求的页面不存在，请返回首页或使用顶部 BM25 搜索查找内容。"
+  subPath=""
+>
+  <section class="py-24 px-4">
+    <div class="max-w-md mx-auto surface-card rounded-lg p-8 text-center space-y-4">
+      <div class="text-5xl font-bold tracking-tight text-[var(--accent)] font-mono">404</div>
+      <h1 class="text-xl font-bold text-[var(--text)]">页面未找到 / Page Not Found</h1>
+      <p class="text-sm text-[var(--text-muted)] leading-relaxed">
+        你访问的地址可能已移动，请返回首页或按 <kbd class="px-1.5 py-0.5 border rounded bg-[var(--bg-subtle)] text-xs font-mono">⌘K</kbd> 使用顶部搜索。
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+        <button
+          type="button"
+          data-trigger-top-search
+          class="px-3.5 py-2 rounded-md border bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] text-sm font-medium text-[var(--text)] transition-colors cursor-pointer"
+        >
+          展开顶部搜索
+        </button>
+        <a href={localePath("zh", "")} class="px-3.5 py-2 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium transition-colors">
+          返回中文首页
+        </a>
+        <a href={localePath("en", "")} class="px-3.5 py-2 rounded-md border bg-[var(--bg-elevated)] text-sm font-medium hover:border-[var(--border-strong)] transition-colors">
+          English Home
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,65 @@
+---
+import { UI, type Locale } from "../lib/i18n";
+import type { TocHeading } from "../lib/markdown";
+
+export interface Props {
+  locale: Locale;
+  headings: TocHeading[];
+}
+
+const { locale, headings } = Astro.props;
+const t = UI[locale];
+---
+
+{headings.length > 0 && (
+  <aside class="hidden xl:block w-56 shrink-0 pl-5 py-7 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto">
+    <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">
+      {t.tocTitle}
+    </div>
+    <ul id="doc-toc-list" class="space-y-1 text-xs border-l pl-3">
+      {headings.map((h) => (
+        <li class={h.depth === 3 ? "pl-3" : ""}>
+          <a
+            href={`#${h.slug}`}
+            data-toc-link={h.slug}
+            class="block text-[var(--text-muted)] hover:text-[var(--text)] transition-colors leading-snug py-0.5 border-l-2 border-transparent -ml-[13px] pl-[11px]"
+          >
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<script>
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("a[data-toc-link]"));
+  if (tocLinks.length > 0) {
+    const targets = tocLinks
+      .map((a) => document.getElementById(a.dataset.tocLink || ""))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const setActive = (id: string) => {
+      tocLinks.forEach((a) => {
+        const active = a.dataset.tocLink === id;
+        a.classList.toggle("text-[var(--accent-text)]", active);
+        a.classList.toggle("font-semibold", active);
+        a.classList.toggle("border-[var(--accent)]", active);
+        a.classList.toggle("border-transparent", !active);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActive(entry.target.id);
+            break;
+          }
+        }
+      },
+      { rootMargin: "-80px 0px -70% 0px", threshold: 0 },
+    );
+    targets.forEach((el) => observer.observe(el));
+  }
+</script>

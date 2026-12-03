@@ -1,0 +1,151 @@
+---
+import "../styles/global.css";
+import Navbar from "../components/Navbar.astro";
+import { localePath, UI, withBase, type Locale } from "../lib/i18n";
+
+export type NavKey = "home" | "posts" | "topics" | "dev" | "providers" | "categories" | "tags" | "archives" | "about";
+
+export interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  keywords?: string[];
+  /** Locale-independent path without leading slash, e.g. "" or "providers/cloudflare/" */
+  subPath: string;
+  activeNav?: NavKey;
+  ogType?: "website" | "article";
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  hasSidebar?: boolean;
+  prevPageUrl?: string;
+  nextPageUrl?: string;
+}
+
+const {
+  locale,
+  title,
+  description,
+  keywords = [],
+  subPath,
+  activeNav = "home",
+  ogType = "website",
+  jsonLd,
+  hasSidebar = false,
+  prevPageUrl,
+  nextPageUrl,
+} = Astro.props;
+
+const t = UI[locale];
+const fullTitle = subPath === "" ? `${t.siteName} — ${t.tagline}` : `${title} | ${t.siteName}`;
+const siteOrigin = (Astro.site?.toString() || "https://aibyte.me").replace(/\/$/, "");
+
+const zhUrl = `${siteOrigin}${localePath("zh", subPath)}`;
+const enUrl = `${siteOrigin}${localePath("en", subPath)}`;
+const canonicalUrl = locale === "zh" ? zhUrl : enUrl;
+const rssHref = locale === "en" ? withBase("en/rss.xml") : withBase("rss.xml");
+const keywordsStr = keywords.join(", ");
+
+const defaultJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: t.siteName,
+  description: t.heroDesc,
+  url: canonicalUrl,
+  inLanguage: t.htmlLang,
+};
+
+const structuredData = jsonLd || defaultJsonLd;
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {keywordsStr && <meta name="keywords" content={keywordsStr} />}
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalUrl} />
+    {prevPageUrl && <link rel="prev" href={`${siteOrigin}${prevPageUrl}`} />}
+    {nextPageUrl && <link rel="next" href={`${siteOrigin}${nextPageUrl}`} />}
+
+    <!-- Bilingual SEO hreflang alternates -->
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={zhUrl} />
+
+    <!-- RSS feeds -->
+    <link rel="alternate" type="application/rss+xml" title={`${UI.zh.siteName} (中文 RSS)`} href={withBase("rss.xml")} />
+    <link rel="alternate" type="application/rss+xml" title={`${UI.en.siteName} (English RSS)`} href={withBase("en/rss.xml")} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={t.siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={t.ogLocale} />
+    <meta property="og:locale:alternate" content={locale === "zh" ? "en_US" : "zh_CN"} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+    <!-- Zero-FOUC theme bootstrap -->
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem("afd-theme");
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const isDark = saved === "dark" || (!saved && prefersDark);
+          document.documentElement.classList.toggle("dark", isDark);
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col antialiased selection:bg-blue-500/20">
+    <Navbar locale={locale} subPath={subPath} activeNav={activeNav} hasSidebar={hasSidebar} />
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t mt-20 bg-[var(--bg-subtle)]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 text-sm text-[var(--text-muted)]">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <img src={withBase("favicon.svg")} alt="" class="w-4.5 h-4.5 rounded ring-1 ring-black/10 dark:ring-white/10" width="18" height="18" />
+            <span class="font-mono text-sm tracking-tight leading-none">
+              <span class="font-bold text-[var(--text)]">aibyte</span><span class="font-semibold text-[var(--accent-text)]">.me</span>
+            </span>
+          </div>
+          <p class="text-xs max-w-2xl leading-relaxed text-[var(--text-faint)]">{t.footerNote}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+          <a href={localePath(locale, "posts/")} class="hover:text-[var(--text)] transition-colors">{t.navPosts}</a>
+          <a href={localePath(locale, "topics/")} class="hover:text-[var(--text)] transition-colors">{t.navTopics}</a>
+          <a href={localePath(locale, "dev/")} class="hover:text-[var(--text)] transition-colors">{t.navDev}</a>
+          <a href={localePath(locale, "providers/")} class="hover:text-[var(--text)] transition-colors">{t.navProviders}</a>
+          <a href={localePath(locale, "categories/")} class="hover:text-[var(--text)] transition-colors">{t.navCategories}</a>
+          <a href={localePath(locale, "tags/")} class="hover:text-[var(--text)] transition-colors">{t.navTags}</a>
+          <a href={localePath(locale, "archives/")} class="hover:text-[var(--text)] transition-colors">{t.navArchives}</a>
+          <a href={localePath(locale, "about/")} class="hover:text-[var(--text)] transition-colors">{t.navAbout}</a>
+          <a href={rssHref} class="hover:text-[var(--text)] transition-colors">RSS</a>
+          <a href={withBase("sitemap-index.xml")} class="hover:text-[var(--text)] transition-colors">Sitemap</a>
+          <a
+            href={locale === "zh" ? localePath("en", subPath) : localePath("zh", subPath)}
+            class="px-2.5 py-1 rounded-md border bg-[var(--bg-elevated)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+          >
+            {t.langSwitchLabel}
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,16 +1,47 @@
-# Awesome Free Dev
+<div align="center">
+  <img src="./assets/banner.svg" alt="Awesome Free Dev Banner" width="100%" />
 
-> **中文** | [English](./README.en.md)
+  <h1>Awesome Free Dev</h1>
 
-面向独立开发者、开源作者与中小型项目的**主流云厂商及开发者服务免费额度（Free Tier）整理手册与零成本实战指南**。目前已收录 **91 家**国内外高频开发与云服务厂商，以及 **12 篇**按功能领域划分的零成本选型与落地方案。
+  <p>
+    <strong>中文</strong> | <a href="./README.en.md">English</a>
+  </p>
 
-所有厂商文档均按统一结构整理，并在对应服务位置附上官方定价与限额文档链接，便于快速查阅与核对最新政策。
+  <p>
+    <img src="https://img.shields.io/badge/Providers-91-4f46e5?style=flat-square" alt="91 Providers" />
+    <img src="https://img.shields.io/badge/Comparisons-12-059669?style=flat-square" alt="12 Comparisons" />
+    <img src="https://img.shields.io/badge/Site-Astro%205%20SSG-0284c7?style=flat-square" alt="Astro 5 SSG" />
+    <img src="https://img.shields.io/badge/Search-Client%20BM25-7c3aed?style=flat-square" alt="Client BM25 Search" />
+    <img src="https://img.shields.io/badge/Docs-ZH%20%2F%20EN-18181b?style=flat-square" alt="Bilingual ZH/EN" />
+    <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Pages-24292f?style=flat-square" alt="GitHub Pages" />
+  </p>
+</div>
+
+面向独立开发者、开源作者与中小型项目的**主流云厂商及开发者服务免费额度（Free Tier）整理手册与零成本方案比对指南**。目前已收录 **91 家**国内外高频开发与云服务厂商，以及 **12 篇**按功能领域划分的零成本方案比对与选型文档。
+
+所有厂商文档均按统一结构整理，明确标注**是否需要绑卡、自动休眠策略、商用限制与超额计费风险**，并在对应服务位置附上官方定价与限额文档直链，便于快速查阅与核对最新政策。
+
+---
+
+## 项目简介与核心特性
+
+- **双语全量文档库**：默认提供中文手册（`docs/zh/`）并完整同步英文版本（`docs/en/`），覆盖云平台、国内加速与 AI、前端托管/容器、数据库/向量库、推送/RTC、自动化工作流、安全/穿透、监控、地图等 **10 大技术分类**。
+- **场景化方案比对**：不只是罗列额度，更通过 12 篇横向方案比对（`docs/*/dev/`）给出不同业务场景下的架构拓扑图（Mermaid）、配置模板与降级防刷指南。
+- **零后端静态文档站（`app/`）**：仓库自带基于 Astro + Tailwind CSS 的现代静态站点生成器，自动解析 `README` 与 `docs/`：
+  - 内置纯前端 **BM25 中英文全文检索**（首页居中框与顶部导航栏均可即时检索）。
+  - 支持 **Dark / Light 主题切换**、免绑卡一键筛选与全量 SEO（`title`、`description`、`keywords`、`JSON-LD`、`hreflang`、`sitemap-index.xml`、双语 `rss.xml`）。
+  - 集成 `.github/workflows/deploy.yml`，推送即通过 GitHub Actions 自动构建并发布至 GitHub Pages。
+
+<p align="center">
+  <img src="./assets/site-showcase.svg" alt="Documentation to Astro Static Site Pipeline" width="100%" />
+</p>
 
 ---
 
 ## 目录索引
 
-- [零成本架构实战指南（docs/zh/dev）](#零成本架构实战指南docszhdev)
+- [项目简介与核心特性](#项目简介与核心特性)
+- [方案比对（docs/zh/dev）](#方案比对docszhdev)
 - [1. 云平台与基础设施（国际）](#1-云平台与基础设施国际)
 - [2. 国内云平台与边缘加速](#2-国内云平台与边缘加速)
 - [3. 前端托管、容器、代码与 CI/镜像](#3-前端托管容器代码与-ci镜像)
@@ -21,13 +52,15 @@
 - [8. AI 推理、算力、Agent 工具与模型托管](#8-ai-推理算力agent-工具与模型托管)
 - [9. 地图、地理位置与 IP 归属](#9-地图地理位置与-ip-归属)
 - [10. 密钥管理、代码安全与静态站点配套](#10-密钥管理代码安全与静态站点配套)
-- [目录结构与维护说明](#目录结构与维护说明)
+- [目录结构与本地开发](#目录结构与本地开发)
+- [贡献指南与提交 PR 规范](#贡献指南与提交-pr-规范)
+- [免责声明](#免责声明)
 
 ---
 
-## 零成本架构实战指南（`docs/zh/dev/`）
+## 方案比对（`docs/zh/dev/`）
 
-按功能类型整理的横向对比、组合架构与避坑清单（共 **12 篇**）：
+按功能类型整理的横向方案比对、组合架构与避坑清单（共 **12 篇**）：
 
 | 功能领域 | 核心选型与方案内容 | 文档链接 |
 | :--- | :--- | :--- |
@@ -209,15 +242,23 @@
 
 ---
 
-## 目录结构与维护说明
+## 目录结构与本地开发
 
 ```text
 .
 ├── README.md                         # 默认中文总览与目录索引（共 91 家厂商）
 ├── README.en.md                      # English overview & directory index
+├── CONTRIBUTING.md                   # 贡献指南与 PR 规范详述
+├── assets/                           # README 封面与站点架构配图
+│   ├── banner.svg
+│   └── site-showcase.svg
+├── .github/
+│   ├── PULL_REQUEST_TEMPLATE.md      # Pull Request 标准检查清单模板
+│   └── workflows/deploy.yml          # GitHub Actions 自动构建与发布至 GitHub Pages
+├── app/                              # Astro 静态双语文档站（Dark/Light、BM25 搜索、SEO、Sitemap、RSS）
 └── docs/
     ├── zh/                           # 中文文档（默认）
-    │   ├── dev/                      # 零成本架构实战与选型指南（12 篇）
+    │   ├── dev/                      # 零成本方案比对与选型指南（12 篇）
     │   │   ├── auth-and-email.md
     │   │   ├── automation-cron-workflows.md
     │   │   ├── database-selection.md
@@ -232,8 +273,43 @@
     │   │   └── zero-cost-fullstack.md
     │   └── providers/                # 91 家云厂商与开发服务免费额度文档（按字母排序）
     └── en/                           # English documentation mirror
-        ├── dev/                      # 12 zero-cost architecture & selection guides
+        ├── dev/                      # 12 zero-cost solution comparisons
         └── providers/                # 91 provider free-tier docs (alphabetical)
 ```
 
-> 各厂商免费政策与限额会不定期调整，如发现数值或链接变动，欢迎核对各文档内的官方定价/限额链接并提交更新。
+### 本地运行文档站（Node.js 20+ / 22）
+
+```bash
+cd app
+npm install
+npm run dev     # 本地预览 http://localhost:4321
+npm run check   # 执行 Astro / TypeScript 类型检查
+npm run build   # 生成纯静态产物（含 BM25 索引、Sitemap、双语 RSS）
+```
+
+---
+
+## 贡献指南与提交 PR 规范
+
+欢迎提交 Issue 或 Pull Request 补充新的免费云服务、更新过期额度或优化文档站体验！完整细节请查阅 [CONTRIBUTING.md](./CONTRIBUTING.md)，核心规范如下：
+
+1. **分支与 Commit 规范**
+   - 功能/文档分支命名建议：`docs/add-<provider>`、`docs/update-<provider>`、`docs/dev-<topic>`、`feat/<name>`、`fix/<issue>`。
+   - Commit Message 遵循 **Conventional Commits**：
+     - `docs(provider): add <name>` / `docs(provider): update <name> free quota`
+     - `docs(dev): improve <topic> comparison`
+     - `feat(app): ...` / `fix(app): ...` / `style(app): ...`
+2. **文档撰写与双语同步要求**
+   - **官方来源可核验**：所有免费配额、有效期、地域限制、商用条款及是否需要绑卡，均须对照最新官方文档并附上直链，禁止未经核实的主观推测。
+   - **中英同步更新**：新增或调整厂商/方案比对文档时，请同步维护 `docs/zh/` 与 `docs/en/`，并在 `README.md` 与 `README.en.md` 对应分类表格中更新条目。
+   - **保持标题解析结构**：文件统一采用小写 `kebab-case.md`；切勿修改 `## 1.` 至 `## 10.` 的数字分类格式，也不要在其他非分类二级标题前添加数字编号，避免影响 `app/` 的自动目录解析。
+3. **提交 PR 前自检**
+   - 请先在本地执行 `cd app && npm run check && npm run build`，确认静态生成、BM25 索引与外链无报错。
+   - 提交 PR 时按照 [.github/PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md) 填写变更说明与官方核对链接，并逐项勾选检查清单。
+
+---
+
+## 免责声明
+
+- 各云厂商与开发服务的免费额度、免绑卡政策、休眠回收规则及商业用途限制均可能随时调整，请以文档中附带的官方定价/配额页面为准。
+- 对于需要绑定信用卡的服务，**强烈建议**在控制台启用预算告警（Budgets Alert）或硬限额（Hard Cap），避免因异常流量或误操作产生高额账单。

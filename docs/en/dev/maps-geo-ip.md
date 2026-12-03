@@ -2,7 +2,7 @@
 
 > [中文](../../zh/dev/maps-geo-ip.md) | **English**
 
-Maps and geolocation APIs are among the easiest areas for solo developers to accidentally cross commercial licensing boundaries or get hit by frontend key abuse. This guide breaks down **global/commercial apps**, **China non-commercial projects**, and **IP geolocation lookups**, providing comparison tables, zero-cost code templates, and anti-abuse checklists.
+Maps and geolocation APIs are among the easiest areas for solo developers to accidentally cross commercial licensing boundaries or get hit by frontend key abuse. This guide compares solutions across **quotas & QPS limits, commercial terms, coordinate systems & anti-abuse controls, and card/KYC gates** with direct official links.
 
 ---
 
@@ -22,13 +22,13 @@ flowchart TD
 
 ---
 
-## 2. Map Rendering & LBS Platform Comparison
+## 2. Map Rendering & LBS Multi-Dimensional Comparison
 
-| Scenario / Platform | Free Tier Highlights | Commercial License | Card / Verification Required | Details |
-| :--- | :--- | :--- | :--- | :--- |
-| **Mapbox** (Top Global Choice) | **50,000 web loads/mo**, 25,000 mobile MAU, **100,000 geocoding/directions requests/mo** | Commercial use allowed (pay-as-you-go beyond quota) | Card required | [mapbox.md](../providers/mapbox.md) |
-| **AMap Open Platform (高德开放平台)** | Personal verified: **1.5M map positioning/mo**, **150k basic LBS/mo**, 5,000 POI searches/mo | **Strictly prohibited without commercial license** | China personal ID verification | [amap.md](../providers/amap.md) |
-| **Tencent Location Service (腾讯位置服务)** | Personal: **6,000 geocoding/reverse-geocoding & autocomplete calls/day** (5 QPS), 200 POI searches/day | **Strictly prohibited without commercial license** | China personal ID verification | [tencent-lbs.md](../providers/tencent-lbs.md) |
+| Scenario / Platform | Free Quota & QPS | Commercial License | Coordinate System & Security | Card / KYC Gate | Docs & Official Links |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Mapbox** (Top Global Pick) | **50k web loads/mo**, 25k mobile MAU, **100k geocoding/directions/mo** | Commercial OK (pay-as-you-go overages) | WGS-84; domain URL allowlist | Card required | [Guide](../providers/mapbox.md) · [Pricing](https://www.mapbox.com/pricing) |
+| **AMap (高德开放平台)** | Personal verified: **1.5M positioning/mo**, **150k LBS/mo**, 5,000 POI/mo | **Strictly prohibited without license** | GCJ-02; Referer/IP allowlists | China personal KYC | [Guide](../providers/amap.md) · [Quota Docs](https://lbs.amap.com/api/webservice/guide/tools/flowlevel) |
+| **Tencent LBS (腾讯位置服务)** | Personal: **6,000 geocoding/autocomplete/day** (5 QPS), 200 POI/day | **Strictly prohibited without license** | GCJ-02; domain allowlist & sig check | China personal KYC | [Guide](../providers/tencent-lbs.md) · [Quota Docs](https://lbs.qq.com/service/webService/webServiceGuide/webServiceQuota) |
 
 > **Zero-Cost Commercial-Friendly Open-Source Alternative**: If your global project wants to avoid binding a credit card or risking overage bills, use the open-source frontend renderer **MapLibre GL JS** paired with OpenStreetMap / OpenFreeMap vector tiles—completely free with no commercial load limits.
 
@@ -36,10 +36,10 @@ flowchart TD
 
 ## 3. IP Geolocation & Metadata Solutions
 
-| Method / Platform | Free Quota & Data Precision | Best Usage Pattern | Details |
-| :--- | :--- | :--- | :--- |
-| **Edge Platform Native Headers (Zero Latency & Easiest)** | **100% free & unlimited**; directly provides country, city, lat/lng, timezone, and ASN | Whenever traffic flows through Cloudflare or Vercel, **read the request headers directly** instead of calling any external IP API | [cloudflare.md](../providers/cloudflare.md) · [vercel.md](../providers/vercel.md) |
-| **IPinfo Lite (Standalone API + Offline DB)** | **Unlimited free queries** with a registered token (country/continent/ASN), plus a daily-updated free offline MMDB database | Ideal for backend offline log analysis, self-hosted VPS IP lookups, and country/ASN firewall blocking | [ipinfo.md](../providers/ipinfo.md) |
+| Method / Platform | Free Quota & Data Precision | Latency & Offline Support | Best Usage Pattern | Docs & Official Links |
+| :--- | :--- | :--- | :--- | :--- |
+| **Edge Platform Native Headers** | **100% free & unlimited**; country, city, lat/lng, timezone, ASN | **0 ms zero external hops** (injected at edge) | Whenever traffic flows through Cloudflare or Vercel, **read request headers directly** | [Cloudflare](../providers/cloudflare.md) · [Vercel](../providers/vercel.md) |
+| **IPinfo Lite (API + Offline DB)** | **Unlimited free queries** with token (country/continent/ASN) | Daily-updated free **offline MMDB database** | Backend offline log enrichment, self-hosted VPS IP lookups & firewalls | [Guide](../providers/ipinfo.md) · [IPinfo Lite](https://ipinfo.io/lite) |
 
 ---
 
@@ -85,6 +85,18 @@ export function geoCacheKey(lat: number, lng: number) {
 1. **Restrict frontend map keys with Referer domain allowlists**: Mapbox Public Tokens (`pk.`), AMap JS Keys, and Tencent LBS Keys are exposed in browser source code. Always configure strict allowed-domain lists in the provider console before launch to prevent key scraping from running up bills or exhausting daily quotas.
 2. **China map commercial compliance**: Free personal quotas from AMap and Tencent Location Service are strictly for learning and non-profit display. If your mini-program or website involves paid features, ad monetization, or corporate operation, evaluate official commercial licensing costs upfront.
 3. **China coordinate system conversion**: Raw GPS coordinates use `WGS-84`, whereas AMap and Tencent Maps use encrypted `GCJ-02` coordinates. Convert coordinates before rendering tracks or markers across different map providers to avoid offsets of several hundred meters.
+
+---
+
+## 6. Referenced Providers & Official Links
+
+| Provider | Handbook Doc | Official Site & Console | Quotas & Docs |
+| :--- | :--- | :--- | :--- |
+| **Mapbox** | [mapbox.md](../providers/mapbox.md) | [Pricing](https://www.mapbox.com/pricing) | [Mapbox Docs](https://docs.mapbox.com/) |
+| **AMap (高德)** | [amap.md](../providers/amap.md) | [lbs.amap.com](https://lbs.amap.com/) | [Quota Reference](https://lbs.amap.com/api/webservice/guide/tools/flowlevel) |
+| **Tencent LBS** | [tencent-lbs.md](../providers/tencent-lbs.md) | [lbs.qq.com](https://lbs.qq.com/) | [Quota Reference](https://lbs.qq.com/service/webService/webServiceGuide/webServiceQuota) |
+| **IPinfo** | [ipinfo.md](../providers/ipinfo.md) | [IPinfo Lite](https://ipinfo.io/lite) · [Pricing](https://ipinfo.io/pricing) | [Developer Docs](https://ipinfo.io/developers) |
+| **Cloudflare / Vercel** | [cloudflare.md](../providers/cloudflare.md) · [vercel.md](../providers/vercel.md) | [Cloudflare](https://www.cloudflare.com/plans/) · [Vercel](https://vercel.com/pricing) | [Vercel Limits](https://vercel.com/docs/limits) |
 
 ---
 

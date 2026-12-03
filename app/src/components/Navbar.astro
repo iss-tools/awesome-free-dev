@@ -1,0 +1,229 @@
+---
+import type { NavKey } from "../layouts/BaseLayout.astro";
+import { localePath, switchLocalePath, UI, withBase, type Locale } from "../lib/i18n";
+import { getSearchWidgetConfig } from "../lib/searchConfig";
+
+export interface Props {
+  locale: Locale;
+  subPath: string;
+  activeNav?: NavKey;
+  hasSidebar?: boolean;
+}
+
+const { locale, subPath, activeNav = "home", hasSidebar = false } = Astro.props;
+const t = UI[locale];
+const altLocale: Locale = locale === "zh" ? "en" : "zh";
+const altUrl = switchLocalePath(altLocale, subPath);
+const rssUrl = locale === "en" ? withBase("en/rss.xml") : withBase("rss.xml");
+const searchCfg = getSearchWidgetConfig(locale);
+
+const primaryMenu: { key: NavKey; label: string; href: string; hideOnMd?: boolean }[] = [
+  { key: "home", label: t.navHome, href: localePath(locale, "") },
+  { key: "posts", label: t.navPosts, href: localePath(locale, "posts/") },
+  { key: "topics", label: t.navTopics, href: localePath(locale, "topics/") },
+  { key: "dev", label: t.navDev, href: localePath(locale, "dev/") },
+  { key: "providers", label: t.navProviders, href: localePath(locale, "providers/") },
+  { key: "tags", label: t.navTags, href: localePath(locale, "tags/"), hideOnMd: true },
+  { key: "archives", label: t.navArchives, href: localePath(locale, "archives/"), hideOnMd: true },
+  { key: "about", label: t.navAbout, href: localePath(locale, "about/"), hideOnMd: true },
+];
+---
+
+<header class="sticky top-0 z-40 w-full border-b bg-[var(--bg-glass)] backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+    <!-- Left: Mobile Sidebar Trigger + Logo + Flat Menu Navigation -->
+    <div class="flex items-center gap-3 sm:gap-5 min-w-0 h-full">
+      {hasSidebar && (
+        <button
+          type="button"
+          data-mobile-sidebar-open
+          class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-md border bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+          aria-label="Open menu"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+          </svg>
+        </button>
+      )}
+
+      <a
+        href={localePath(locale, "")}
+        class="group flex items-center gap-2 shrink-0"
+        aria-label={t.siteName}
+      >
+        <img
+          src={withBase("favicon.svg")}
+          alt=""
+          class="w-6 h-6 rounded-md ring-1 ring-black/10 dark:ring-white/10 group-hover:scale-105 transition-transform"
+          width="24"
+          height="24"
+        />
+        <span class="hidden sm:inline-flex items-baseline font-mono text-[15px] tracking-tight leading-none">
+          <span class="font-bold text-[var(--text)]">aibyte</span><span class="font-semibold text-[var(--accent-text)]">.me</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-4 lg:gap-5 h-full text-sm">
+        {primaryMenu.map((item) => (
+          <a
+            href={item.href}
+            class={`h-full items-center border-b-2 transition-colors whitespace-nowrap ${
+              item.hideOnMd ? "hidden xl:inline-flex" : "inline-flex"
+            } ${
+              activeNav === item.key
+                ? "border-[var(--accent)] text-[var(--text)] font-semibold"
+                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text)]"
+            }`}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <!-- Right: Inline Expanding BM25 Search + RSS + Language Switch + Theme Toggle -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Inline Expanding Search -->
+      <div
+        id="top-search-wrapper"
+        class="relative"
+        data-search-mode={searchCfg.mode}
+        data-index-url={searchCfg.indexUrl}
+        data-manifest-url={searchCfg.manifestUrl}
+        data-pagefind-url={searchCfg.pagefindUrl}
+        data-badge-post={t.badgePost}
+        data-badge-topic={t.badgeTopic}
+        data-badge-dev={t.badgeDev}
+        data-badge-provider={t.badgeProvider}
+        data-no-results={t.searchNoResults}
+        data-loading={t.searchLoading}
+        data-hint={t.searchHint}
+        data-locale={locale}
+      >
+        <div
+          id="top-search-box"
+          class="flex items-center gap-2 h-8.5 px-2.5 sm:px-3 rounded-md border bg-[var(--bg-subtle)] text-[var(--text)] w-32 sm:w-44 md:w-48 transition-[width,border-color,background-color] duration-200 ease-out hover:border-[var(--border-strong)]"
+        >
+          <svg class="w-3.5 h-3.5 text-[var(--text-faint)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input
+            id="top-search-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={t.searchPlaceholder}
+            aria-label={t.searchButton}
+            class="w-full min-w-0 bg-transparent text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none"
+          />
+          <button
+            id="top-search-clear"
+            type="button"
+            aria-label="Clear search"
+            class="hidden shrink-0 w-4 h-4 rounded-full items-center justify-center text-[10px] bg-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+          >
+            ✕
+          </button>
+          <kbd
+            id="top-search-kbd"
+            class="hidden sm:inline-block shrink-0 px-1.5 py-0.5 text-[10px] font-mono rounded border bg-[var(--bg-elevated)] text-[var(--text-faint)]"
+          >
+            {t.searchShortcut}
+          </kbd>
+        </div>
+
+        <!-- Inline Dropdown Panel left-aligned directly below the search input -->
+        <div
+          id="top-search-dropdown"
+          class="hidden absolute right-[-4.5rem] sm:right-auto sm:left-0 top-[calc(100%+0.35rem)] w-[calc(100vw-1.5rem)] sm:w-full rounded-lg border bg-[var(--bg-elevated)] shadow-lg overflow-hidden z-50"
+          role="listbox"
+        >
+          <div class="px-3.5 py-2 border-b bg-[var(--bg-subtle)] flex items-center justify-between text-[11px] text-[var(--text-faint)]">
+            <span id="top-search-status">BM25 Full-Text Index</span>
+            <span class="font-mono hidden sm:inline">↑↓ · Enter · Esc</span>
+          </div>
+          <div id="top-search-results" class="max-h-[62vh] overflow-y-auto divide-y">
+            <div class="px-4 py-6 text-center text-xs text-[var(--text-faint)]">
+              {t.searchHint}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a
+        href={rssUrl}
+        title="RSS Feed"
+        class="hidden sm:inline-flex items-center justify-center w-8.5 h-8.5 rounded-md border bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+        aria-label="RSS Feed"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" stroke-linecap="round" />
+          <circle cx="5" cy="19" r="1.5" fill="currentColor" />
+        </svg>
+      </a>
+
+      <a
+        href={altUrl}
+        class="inline-flex items-center justify-center h-8.5 px-2.5 rounded-md border bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors shrink-0"
+      >
+        {t.langSwitchLabel}
+      </a>
+
+      <button
+        type="button"
+        id="theme-toggle-btn"
+        title={t.themeToggle}
+        aria-label={t.themeToggle}
+        class="inline-flex items-center justify-center w-8.5 h-8.5 rounded-md border bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer shrink-0"
+      >
+        <svg class="hidden dark:block w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" stroke-linecap="round" />
+        </svg>
+        <svg class="block dark:hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { attachBM25Search } from "../lib/searchWidget";
+
+  // 1. Theme Toggle
+  const themeBtn = document.getElementById("theme-toggle-btn");
+  themeBtn?.addEventListener("click", () => {
+    const isDark = document.documentElement.classList.toggle("dark");
+    try {
+      localStorage.setItem("afd-theme", isDark ? "dark" : "light");
+    } catch (_) {}
+    window.dispatchEvent(new CustomEvent("afd-theme-change", { detail: { isDark } }));
+  });
+
+  // 2. Inline Expanding Top Navbar BM25 Search
+  attachBM25Search({
+    wrapper: document.getElementById("top-search-wrapper"),
+    box: document.getElementById("top-search-box"),
+    input: document.getElementById("top-search-input") as HTMLInputElement | null,
+    clearBtn: document.getElementById("top-search-clear"),
+    kbdEl: document.getElementById("top-search-kbd"),
+    dropdown: document.getElementById("top-search-dropdown"),
+    resultsEl: document.getElementById("top-search-results"),
+    statusEl: document.getElementById("top-search-status"),
+    collapsedClasses: ["w-32", "sm:w-44", "md:w-48", "bg-[var(--bg-subtle)]"],
+    expandedClasses: [
+      "w-48",
+      "sm:w-96",
+      "md:w-[440px]",
+      "lg:w-[500px]",
+      "bg-[var(--bg-elevated)]",
+      "border-[var(--accent)]",
+      "ring-2",
+      "ring-blue-500/15",
+    ],
+    triggerSelector: "[data-trigger-top-search]",
+    enableShortcut: true,
+  });
+</script>

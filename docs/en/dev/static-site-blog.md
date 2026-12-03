@@ -22,29 +22,29 @@ flowchart LR
 
 ---
 
-## 2. Static Hosting Platforms Comparison
+## 2. Multi-Dimensional Hosting Platforms Comparison
 
-| Platform | Free Bandwidth & Traffic | Build Limits | Commercial Use | Best Fit | Details |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Cloudflare Pages** | **Unlimited bandwidth & requests** | 500 builds/mo | Allowed | Best all-rounder: blogs, commercial landing pages, high-traffic docs | [cloudflare.md](../providers/cloudflare.md) |
-| **Vercel (Hobby)** | 100 GB/mo | ~100 hrs/mo | **Strictly prohibited** | Personal portfolios, non-commercial Next.js showcases | [vercel.md](../providers/vercel.md) |
-| **GitHub Pages** | 100 GB/mo soft limit | 10 builds/hr | Allowed (free for public repos) | Open-source docs, zero-config minimal personal blogs | [github.md](../providers/github.md) |
-| **Tencent Cloud EdgeOne Pages** | **Unlimited bandwidth & requests** | Free-tier hosting | Personal / non-profit | ICP-filed domains targeting low-latency Mainland China access | [tencent-cloud.md](../providers/tencent-cloud.md) |
-| **Netlify** | 300 shared Credits (20 Credits/GB) | Unlimited build minutes | Allowed | Sites relying on free Deploy Previews and built-in Forms | [netlify.md](../providers/netlify.md) |
-| **Azure Static Web Apps** | 100 GB/mo | 12 builds/mo | Allowed | Teams already on Azure needing lightweight Functions API integration | [azure.md](../providers/azure.md) |
+| Platform | Free Bandwidth & Traffic | Build & Concurrency Limits | Dynamic Extensions (SSR / Functions) | Commercial & Card Policy | Best Fit | Docs & Official Links |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Cloudflare Pages** | **Unlimited bandwidth & requests** | 500 builds/mo, 1 concurrent build | Native Pages Functions / Workers (100k req/day) | **Commercial OK** · No card | Best all-rounder: blogs, SaaS landing pages, high-traffic docs | [Guide](../providers/cloudflare.md) · [Plans](https://www.cloudflare.com/plans/developer-platform/) |
+| **Vercel (Hobby)** | 100 GB/mo | ~100 hrs/mo | Fluid Compute 1M invocations/mo | **Strictly non-commercial** · No card | Personal portfolios, non-commercial Next.js showcases | [Guide](../providers/vercel.md) · [Pricing](https://vercel.com/pricing) |
+| **GitHub Pages** | 100 GB/mo soft limit | 10 builds/hr, 1 GB site cap | Pure static (pair with Actions) | Free & commercial for public repos · No card | Open-source docs, zero-config personal blogs | [Guide](../providers/github.md) · [Pricing](https://github.com/pricing) |
+| **Tencent Cloud EdgeOne Pages** | **Unlimited bandwidth & requests** | Free-tier hosting | Edge functions supported (plan-based) | Personal/non-profit · **KYC / ICP for CN nodes** | ICP-filed domains targeting Mainland China latency | [Guide](../providers/tencent-cloud.md) · [EdgeOne](https://edgeone.ai/) |
+| **Netlify** | 300 shared Credits (20 Credits/GB) | Prod deploy costs 15 Credits; Previews free | Functions + Built-in Forms | Commercial OK · No card | Sites relying on Deploy Previews & built-in Forms | [Guide](../providers/netlify.md) · [Pricing](https://www.netlify.com/pricing/) |
+| **Azure Static Web Apps** | 100 GB/mo | 12 builds/mo (up to 10 apps) | Integrated Azure Functions (1M req/mo) | Commercial OK · **Card required** (Student no-card) | Teams already on Azure needing Functions APIs | [Guide](../providers/azure.md) · [Pricing](https://azure.microsoft.com/en-us/pricing/details/app-service/static/) |
 
 ---
 
 ## 3. Backendless Widgets by Feature
 
-| Need | Recommended Free Pick | Free Tier Highlights | Details |
-| :--- | :--- | :--- | :--- |
-| **Headless CMS** | **Sanity** (Top pick) / Contentful | Sanity: 20 free seats + 1M CDN requests + 100 GB storage/bandwidth | [sanity.md](../providers/sanity.md) · [contentful.md](../providers/contentful.md) |
-| **Site-Wide Search** | **Algolia DocSearch** / Build | Free unlimited DocSearch for open-source tech docs; 10,000 searches/mo for general sites | [algolia.md](../providers/algolia.md) |
-| **Article Comments** | **Giscus** | Powered by GitHub Discussions; 100% forever free & ad-free | [giscus.md](../providers/giscus.md) |
-| **Contact / Feedback Forms** | **Web3Forms** / Formspree / Netlify Forms | Web3Forms: no signup, 250 submissions/mo + custom redirect; Formspree: 50/mo | [web3forms.md](../providers/web3forms.md) · [formspree.md](../providers/formspree.md) |
-| **Traffic & Analytics** | **Cloudflare Web Analytics** / **PostHog** | Cloudflare: unlimited cookie-free privacy analytics; PostHog: 1M events/mo | [cloudflare.md](../providers/cloudflare.md) · [posthog.md](../providers/posthog.md) |
-| **Demo Videos & Image Hosting** | **Cloudflare R2** / **Backblaze B2** + **Mux** | 10 GB zero-egress image hosting + Mux 10 free on-demand videos (100k min/mo) | [free-image-hosting.md](./free-image-hosting.md) · [mux.md](../providers/mux.md) |
+| Need | Recommended Free Pick | Free Tier Highlights | Card / Gate | Docs & Official Links |
+| :--- | :--- | :--- | :--- | :--- |
+| **Headless CMS** | **Sanity** (Top pick) / Contentful | Sanity: 20 free seats + 1M CDN requests + 100 GB storage/bandwidth | No card | [Sanity](../providers/sanity.md) ([Pricing](https://www.sanity.io/pricing)) · [Contentful](../providers/contentful.md) ([Pricing](https://www.contentful.com/pricing/)) |
+| **Site-Wide Search** | **Algolia DocSearch** / Build | Free unlimited DocSearch for open-source docs; 10k searches/mo for general sites | Open-source approval for DocSearch | [Algolia](../providers/algolia.md) · [DocSearch](https://docsearch.algolia.com/) |
+| **Article Comments** | **Giscus** | Powered by GitHub Discussions; 100% forever free & ad-free | No card (GitHub login to comment) | [Giscus](../providers/giscus.md) · [Official Site](https://giscus.app/) |
+| **Contact / Feedback Forms** | **Web3Forms** / Formspree | Web3Forms: no signup, 250 submissions/mo; Formspree: 50/mo | No card | [Web3Forms](../providers/web3forms.md) ([Pricing](https://web3forms.com/pricing)) · [Formspree](../providers/formspree.md) ([Plans](https://formspree.io/plans)) |
+| **Traffic & Analytics** | **Cloudflare Web Analytics** / **PostHog** | Cloudflare: unlimited cookie-free analytics; PostHog: 1M events/mo | No card | [Cloudflare](../providers/cloudflare.md) · [PostHog](../providers/posthog.md) ([Pricing](https://posthog.com/pricing)) |
+| **Demo Videos & Image Hosting** | **Cloudflare R2** / **Backblaze B2** + **Mux** | 10 GB zero-egress image hosting + Mux 10 free videos (100k min/mo) | Card for R2; B2 & Mux card-free | [Image Hosting](./free-image-hosting.md) · [Mux](../providers/mux.md) ([Pricing](https://www.mux.com/pricing)) |
 
 ---
 
@@ -99,6 +99,22 @@ jobs:
 1. **Don't Let High-Res Images Drain Your Bandwidth**: When hosting on Vercel, Netlify, or GitHub Pages, offload large images to [Zero-Cost Image Hosting](./free-image-hosting.md).
 2. **Always Protect Static Forms Against Spam**: Enable both Honeypot fields and hCaptcha / Cloudflare Turnstile so bots don't burn through your monthly submission quota.
 3. **Debounce Search Inputs**: When using Algolia Build's free tier, add a `300ms` debounce on the frontend so each keystroke doesn't consume a search credit.
+
+---
+
+## 6. Referenced Providers & Official Links
+
+| Provider | Handbook Doc | Official Site & Pricing | Official Docs |
+| :--- | :--- | :--- | :--- |
+| **Cloudflare** | [cloudflare.md](../providers/cloudflare.md) | [Plans](https://www.cloudflare.com/plans/) | [Developer Platform](https://www.cloudflare.com/plans/developer-platform/) |
+| **Vercel** | [vercel.md](../providers/vercel.md) | [Pricing](https://vercel.com/pricing) | [Hobby Plan Docs](https://vercel.com/docs/plans/hobby) |
+| **GitHub** | [github.md](../providers/github.md) | [Pricing](https://github.com/pricing) | [GitHub Docs](https://docs.github.com/) |
+| **Netlify** | [netlify.md](../providers/netlify.md) | [Pricing](https://www.netlify.com/pricing/) | [Credits Billing Docs](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/) |
+| **Tencent Cloud EdgeOne** | [tencent-cloud.md](../providers/tencent-cloud.md) | [EdgeOne](https://edgeone.ai/) | [Tencent Cloud Free](https://cloud.tencent.com/act/free) |
+| **Azure Static Web Apps** | [azure.md](../providers/azure.md) | [Pricing](https://azure.microsoft.com/en-us/pricing/details/app-service/static/) | [Overview](https://azure.microsoft.com/en-us/products/app-service/static) |
+| **Sanity / Contentful** | [sanity.md](../providers/sanity.md) · [contentful.md](../providers/contentful.md) | [Sanity](https://www.sanity.io/pricing) · [Contentful](https://www.contentful.com/pricing/) | [Sanity Limits](https://www.sanity.io/docs/technical-limits) · [Contentful Limits](https://www.contentful.com/developers/docs/technical-limits/) |
+| **Algolia / Giscus** | [algolia.md](../providers/algolia.md) · [giscus.md](../providers/giscus.md) | [Algolia](https://www.algolia.com/pricing/) · [Giscus](https://giscus.app/) | [DocSearch](https://docsearch.algolia.com/) · [Giscus GitHub](https://github.com/giscus/giscus) |
+| **Web3Forms / Formspree / Mux** | [web3forms.md](../providers/web3forms.md) · [formspree.md](../providers/formspree.md) · [mux.md](../providers/mux.md) | [Web3Forms](https://web3forms.com/pricing) · [Formspree](https://formspree.io/plans) · [Mux](https://www.mux.com/pricing) | [Web3Forms Docs](https://docs.web3forms.com/) · [Mux Docs](https://www.mux.com/docs) |
 
 ---
 

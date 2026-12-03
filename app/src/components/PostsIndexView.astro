@@ -1,0 +1,177 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getTaxonomy, slugifyTaxonomy, type FullDoc } from "../lib/content";
+import { localePath, UI, type Locale } from "../lib/i18n";
+
+export interface Props {
+  locale: Locale;
+  posts: FullDoc[];
+  currentPage: number;
+  totalPages: number;
+  totalCount: number;
+}
+
+const { locale, posts, currentPage, totalPages, totalCount } = Astro.props;
+const t = UI[locale];
+const taxonomy = await getTaxonomy(locale);
+
+const pageUrlFor = (page: number) =>
+  page <= 1 ? localePath(locale, "posts/") : localePath(locale, `posts/page/${page}/`);
+
+const subPath = currentPage <= 1 ? "posts/" : `posts/page/${currentPage}/`;
+const prevPageUrl = currentPage > 1 ? pageUrlFor(currentPage - 1) : undefined;
+const nextPageUrl = currentPage < totalPages ? pageUrlFor(currentPage + 1) : undefined;
+const pageTitle = currentPage <= 1 ? t.navPosts : `${t.navPosts} - ${t.pageOf(currentPage, totalPages)}`;
+---
+
+<BaseLayout
+  locale={locale}
+  title={pageTitle}
+  description={t.allPostsMetaDesc}
+  keywords={[t.navPosts, t.siteName, "blog"]}
+  subPath={subPath}
+  activeNav="posts"
+  prevPageUrl={prevPageUrl}
+  nextPageUrl={nextPageUrl}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <section class="lg:col-span-2">
+      <header class="pb-5 border-b mb-6">
+        <div class="text-xs font-mono text-[var(--text-faint)] mb-2">
+          {t.badgePost} · {t.itemsCount(totalCount)} · {t.pageOf(currentPage, totalPages)}
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">{t.navPosts}</h1>
+        <p class="mt-2 text-sm text-[var(--text-muted)]">{t.sectionPostsSubtitle}</p>
+      </header>
+
+      <div class="divide-y border-b">
+        {posts.map((post) => (
+          <article class="py-5 first:pt-0">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-faint)] mb-1.5">
+              {post.pubDate && <time class="font-mono">{post.pubDate}</time>}
+              <a
+                href={localePath(locale, `categories/${post.categorySlug}/`)}
+                class="text-[var(--accent-text)] hover:underline font-medium"
+              >
+                {post.categoryName}
+              </a>
+              <span class="font-mono">{t.readingTime(post.readingMinutes)}</span>
+            </div>
+            <h2 class="text-lg font-semibold text-[var(--text)] leading-snug">
+              <a href={post.url} class="hover:text-[var(--accent-text)] transition-colors">
+                {post.displayName}
+              </a>
+            </h2>
+            <p class="mt-2 text-sm text-[var(--text-muted)] leading-relaxed">{post.description}</p>
+            {post.tags.length > 0 && (
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                {post.tags.map((tag) => (
+                  <a
+                    href={localePath(locale, `tags/${slugifyTaxonomy(tag)}/`)}
+                    class="px-2 py-0.5 rounded border bg-[var(--bg-subtle)] text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"
+                  >
+                    #{tag}
+                  </a>
+                ))}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+
+      <!-- Static Pagination Controls -->
+      {totalPages > 1 && (
+        <nav aria-label="Pagination" class="mt-8 flex items-center justify-between gap-4 text-sm">
+          <div>
+            {prevPageUrl ? (
+              <a
+                href={prevPageUrl}
+                class="inline-flex items-center px-3.5 py-1.5 rounded-md border bg-[var(--bg-elevated)] text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+              >
+                ← {t.prevListPage}
+              </a>
+            ) : (
+              <span class="inline-flex items-center px-3.5 py-1.5 rounded-md border text-[var(--text-faint)] opacity-50">
+                ← {t.prevListPage}
+              </span>
+            )}
+          </div>
+
+          <div class="flex items-center gap-1.5 font-mono text-xs">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+              <a
+                href={pageUrlFor(pageNum)}
+                class={`w-8 h-8 rounded-md border inline-flex items-center justify-center transition-colors ${
+                  pageNum === currentPage
+                    ? "bg-[var(--text)] text-[var(--bg)] border-transparent font-semibold"
+                    : "bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)]"
+                }`}
+              >
+                {pageNum}
+              </a>
+            ))}
+          </div>
+
+          <div>
+            {nextPageUrl ? (
+              <a
+                href={nextPageUrl}
+                class="inline-flex items-center px-3.5 py-1.5 rounded-md border bg-[var(--bg-elevated)] text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+              >
+                {t.nextListPage} →
+              </a>
+            ) : (
+              <span class="inline-flex items-center px-3.5 py-1.5 rounded-md border text-[var(--text-faint)] opacity-50">
+                {t.nextListPage} →
+              </span>
+            )}
+          </div>
+        </nav>
+      )}
+    </section>
+
+    <!-- Right Taxonomy Sidebar -->
+    <aside class="space-y-8">
+      <div>
+        <div class="flex items-center justify-between pb-2.5 border-b mb-3">
+          <h2 class="text-sm font-semibold text-[var(--text)]">{t.navCategories}</h2>
+          <a href={localePath(locale, "categories/")} class="text-xs text-[var(--accent-text)] hover:underline">
+            {t.filterAll} →
+          </a>
+        </div>
+        <ul class="space-y-1 text-xs">
+          {taxonomy.categories.slice(0, 12).map((cat) => (
+            <li>
+              <a
+                href={cat.url}
+                class="flex items-center justify-between py-1 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+              >
+                <span class="truncate pr-2">{cat.name}</span>
+                <span class="font-mono text-[var(--text-faint)]">{cat.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between pb-2.5 border-b mb-3">
+          <h2 class="text-sm font-semibold text-[var(--text)]">{t.navTags}</h2>
+          <a href={localePath(locale, "tags/")} class="text-xs text-[var(--accent-text)] hover:underline">
+            {t.filterAll} →
+          </a>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          {taxonomy.tags.slice(0, 20).map((tg) => (
+            <a
+              href={tg.url}
+              class="px-2 py-1 rounded-md border bg-[var(--bg-subtle)] text-xs text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+            >
+              #{tg.name} <span class="font-mono text-[10px] opacity-70">({tg.count})</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

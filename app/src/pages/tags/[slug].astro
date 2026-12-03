@@ -1,0 +1,20 @@
+---
+import TaxonomyDetailView from "../../components/TaxonomyDetailView.astro";
+import { getTaxonomy, type TaxonomyGroup } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const taxonomy = await getTaxonomy("zh");
+  return taxonomy.tags.map((group) => ({
+    params: { slug: group.slug },
+    props: { group },
+  }));
+}
+
+interface Props {
+  group: TaxonomyGroup;
+}
+
+const { group } = Astro.props;
+---
+
+<TaxonomyDetailView locale="zh" mode="tags" group={group} />

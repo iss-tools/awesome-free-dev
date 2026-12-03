@@ -1,0 +1,64 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Sidebar from "./Sidebar.astro";
+import { getSiteCatalog } from "../lib/content";
+import { UI, type Locale } from "../lib/i18n";
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const catalog = getSiteCatalog(locale);
+const t = UI[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.sectionDevTitle}
+  description={t.allDevMetaDesc}
+  keywords={[t.sectionDevTitle, t.siteName, locale === "zh" ? "方案比对" : "solution comparisons"]}
+  subPath="dev/"
+  activeNav="dev"
+  hasSidebar={true}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-start gap-8">
+    <Sidebar locale={locale} currentKind="dev" />
+
+    <section class="min-w-0 flex-1 py-8">
+      <header class="mb-7 pb-5 border-b">
+        <div class="text-xs font-mono text-[var(--text-faint)] mb-2">
+          {t.badgeDev} · {t.guideCount(catalog.devGuides.length)}
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">
+          {t.sectionDevTitle}
+        </h1>
+        <p class="mt-2 text-sm text-[var(--text-muted)] max-w-2xl leading-relaxed">{t.sectionDevSubtitle}</p>
+      </header>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {catalog.devGuides.map((g, idx) => (
+          <a
+            href={g.url}
+            class="surface-card group flex flex-col justify-between p-4.5 rounded-lg"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono text-[var(--text-faint)]">
+                  #{String(idx + 1).padStart(2, "0")}
+                </span>
+                <span class="text-xs text-[var(--text-faint)] group-hover:text-[var(--accent-text)] transition-colors" aria-hidden="true">
+                  →
+                </span>
+              </div>
+              <h2 class="font-semibold text-[15px] text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors leading-snug">
+                {g.name}
+              </h2>
+              <p class="mt-2 text-xs text-[var(--text-muted)] leading-relaxed">{g.summary}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

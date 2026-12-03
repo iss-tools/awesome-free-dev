@@ -1,0 +1,73 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { TaxonomyGroup } from "../lib/content";
+import { localePath, UI, type Locale } from "../lib/i18n";
+
+export interface Props {
+  locale: Locale;
+  mode: "categories" | "tags";
+  group: TaxonomyGroup;
+}
+
+const { locale, mode, group } = Astro.props;
+const t = UI[locale];
+
+const kindLabel = (kind: string) => {
+  if (kind === "posts") return t.badgePost;
+  if (kind === "topics") return t.badgeTopic;
+  if (kind === "dev") return t.badgeDev;
+  return t.badgeProvider;
+};
+
+const pageTitle = mode === "tags" ? `#${group.name}` : group.name;
+---
+
+<BaseLayout
+  locale={locale}
+  title={pageTitle}
+  description={`${pageTitle} — ${t.itemsCount(group.count)}`}
+  keywords={[group.name, t.siteName]}
+  subPath={group.subPath}
+  activeNav={mode}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-[var(--text-faint)] mb-4">
+      <a href={localePath(locale, "")} class="hover:text-[var(--text)]">{t.navHome}</a>
+      <span>/</span>
+      <a href={localePath(locale, `${mode}/`)} class="hover:text-[var(--text)]">
+        {mode === "categories" ? t.navCategories : t.navTags}
+      </a>
+      <span>/</span>
+      <span class="text-[var(--text-muted)] font-medium">{pageTitle}</span>
+    </nav>
+
+    <header class="pb-5 border-b mb-6">
+      <div class="text-xs font-mono text-[var(--text-faint)] mb-2">
+        {mode === "categories" ? t.navCategories : t.navTags} · {t.itemsCount(group.count)}
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">{pageTitle}</h1>
+    </header>
+
+    <div class="divide-y border-b">
+      {group.docs.map((doc) => (
+        <article class="py-4 first:pt-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-faint)] mb-1">
+            <span class="px-1.5 py-0.5 rounded border bg-[var(--bg-subtle)] text-[11px] text-[var(--text-muted)] font-medium">
+              {kindLabel(doc.kind)}
+            </span>
+            <span>{doc.categoryName}</span>
+            {doc.pubDate && <time class="font-mono">· {doc.pubDate}</time>}
+          </div>
+          <h2 class="text-base font-semibold text-[var(--text)]">
+            <a href={doc.url} class="hover:text-[var(--accent-text)] transition-colors">
+              {doc.displayName}
+            </a>
+          </h2>
+          <p class="mt-1 text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed line-clamp-2">
+            {doc.description}
+          </p>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

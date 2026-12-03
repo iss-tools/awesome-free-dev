@@ -2,7 +2,7 @@
 
 > [中文](../../zh/dev/free-ai-api-guide.md) | **English**
 
-Multiple cloud providers and AI inference chipmakers now offer generous free-tier LLM APIs, and **the vast majority are natively compatible with the OpenAI Chat Completions format**. This guide summarizes mainstream free AI APIs, Agent tooling, RAG stacks, and provides a ready-to-use multi-provider fallback template.
+Multiple cloud providers and AI inference chipmakers offer generous free-tier LLM APIs, and **the vast majority support the OpenAI Chat Completions format natively**. This guide evaluates options across **rate limits, network accessibility, training-data privacy policies, and card/KYC gates**, complete with fallback code.
 
 ---
 
@@ -18,33 +18,33 @@ flowchart LR
 
 ---
 
-## 2. Mainstream Free LLM APIs Quick Reference
+## 2. Mainstream Free LLM APIs Multi-Dimensional Reference
 
-| Provider | Free Quota Highlights | Network & Protocol | Best For | Details |
-| :--- | :--- | :--- | :--- | :--- |
-| **Google Gemini API** | Free tier for Flash / Flash-Lite models; long context & multimodal (image/audio/video) | Global; Native SDK / OpenAI-compatible | Multimodal understanding, long-doc summarization, primary general-purpose model | [google.md](../providers/google.md) |
-| **Cerebras** | **1M Tokens/day**, ultra-fast wafer-scale chip inference | Global; OpenAI-compatible | Real-time completion, multi-turn Agent reasoning, high-throughput text | [cerebras.md](../providers/cerebras.md) |
-| **Groq** | No-credit-card ultra-fast LPU inference + **free Whisper speech-to-text** | Global; OpenAI-compatible | Audio transcription (Whisper), low-latency short-context chat | [groq.md](../providers/groq.md) |
-| **OpenRouter** | Aggregates `:free` models from multiple hosts ($10 cumulative top-up unlocks **1,000 req/day**) | Global; OpenAI-compatible | One-stop benchmarking and switching across the latest open-source/experimental models | [openrouter.md](../providers/openrouter.md) |
-| **SiliconFlow** | Direct CN access to always-free open-source models (**1,000 RPM / 50k TPM**) + free BGE Embedding / Reranker | **Direct CN access**; OpenAI-compatible | Chinese RAG knowledge bases (Embedding + Rerank), proxy-free development in mainland China | [siliconflow.md](../providers/siliconflow.md) |
-| **Alibaba Cloud Bailian** | **1M free tokens per model across 70+ models** for new users (70M+ total, valid for 90 days) | **Direct CN access**; OpenAI-compatible | Cold-starting CN apps and testing the full Qwen lineup (enable "stop when quota ends") | [aliyun.md](../providers/aliyun.md) |
-| **Zhipu Open Platform (BigModel)** | **GLM-4-Flash series permanently free** (unlimited total tokens, 128K context) | **Direct CN access**; OpenAI-compatible | Long-running proxy-free personal scripts, bots, and long-text summarization in CN | [zhipu-bigmodel.md](../providers/zhipu-bigmodel.md) |
-| **Volcengine Ark (Doubao)** | 500k free tokens per model + large daily free pool via collaboration program | **Direct CN access**; OpenAI-compatible | Multi-model comparison & high-concurrency testing in CN (review collaboration data terms) | [volcengine-ark.md](../providers/volcengine-ark.md) |
-| **Cloudflare Workers AI** | **10,000 Neurons/day**, keyless binding at the edge | Global Edge; REST / Binding | Lightweight text, embedding, and image inference already running on Cloudflare Workers | [cloudflare.md](../providers/cloudflare.md) |
-| **Mistral AI** | Free Experiment tier (~2 RPM / 500k TPM) | Global; OpenAI-compatible | Low-frequency personal scripts and Codestral coding experiments | [mistral.md](../providers/mistral.md) |
+| Provider | Free Quota & Rate Limits | Network & Protocol | Training Privacy Policy (Free Tier) | Card / KYC & Best Fit | Docs & Official Links |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Google Gemini API** | Flash / Flash-Lite free tiers (model-dependent RPM/TPM) | Global; Native SDK / OpenAI-compat | **Data may be used to train models** | No card; multimodal & long-doc summarization | [Guide](../providers/google.md) · [ai.google.dev](https://ai.google.dev/) |
+| **Cerebras** | **1M Tokens/day**, ultra-fast wafer-scale inference | Global; OpenAI-compat | Developer-friendly privacy terms | No card; fast multi-turn Agent loops | [Guide](../providers/cerebras.md) · [Pricing](https://www.cerebras.ai/pricing) |
+| **Groq** | Fast LPU inference + **free Whisper transcription** | Global; OpenAI-compat | Review console data retention toggle | No card; audio transcription & low-latency chat | [Guide](../providers/groq.md) · [Rate Limits](https://console.groq.com/docs/rate-limits) |
+| **OpenRouter** | `:free` models ($10 total top-up unlocks **1,000 req/day**) | Global; OpenAI-compat | **Some `:free` upstreams train on prompts** | No card to start; benchmarking OSS models | [Guide](../providers/openrouter.md) · [Free Models](https://openrouter.ai/models?max_price=0) |
+| **SiliconFlow** | Always-free OSS models (**1,000 RPM / 50k TPM**) + BGE Embedding/Rerank | **Direct CN access**; OpenAI-compat | Standard commercial CN API policy | CN phone signup; #1 for Chinese RAG | [Guide](../providers/siliconflow.md) · [Console](https://cloud.siliconflow.cn/) |
+| **Alibaba Cloud Bailian** | **1M free tokens per model across 70+ models** (90-day expiry) | **Direct CN access**; OpenAI-compat | Standard Alibaba Cloud data terms | **KYC required**; enable "stop when quota ends" | [Guide](../providers/aliyun.md) · [Console](https://bailian.console.aliyun.com/) |
+| **Zhipu BigModel** | **GLM-4-Flash permanently free** (unlimited tokens, 128K ctx) | **Direct CN access**; OpenAI-compat | Standard platform policy | **CN KYC required**; proxy-free CN scripts | [Guide](../providers/zhipu-bigmodel.md) · [Site](https://open.bigmodel.cn/) |
+| **Volcengine Ark** | 500k free tokens/model + large daily collaboration pool | **Direct CN access**; OpenAI-compat | **Collaboration pool shares data for training** | **CN KYC required**; high-concurrency testing | [Guide](../providers/volcengine-ark.md) · [Site](https://www.volcengine.com/product/ark) |
+| **Cloudflare Workers AI** | **10,000 Neurons/day**, keyless Workers Binding | Global Edge; REST / Binding | Does not train on customer inference inputs | No card; edge text/embedding inference | [Guide](../providers/cloudflare.md) · [Plans](https://www.cloudflare.com/plans/developer-platform/) |
+| **Mistral AI** | Free Experiment tier (~2 RPM / 500k TPM) | Global; OpenAI-compat | **Data used for training by default** | No card (phone verify); personal testing | [Guide](../providers/mistral.md) · [Pricing](https://mistral.ai/pricing) |
 
 ---
 
 ## 3. Free AI Agent Tools, Model Hosting & GPU Compute
 
-| Capability | Recommended Free Provider | Free Quota Highlights | Details |
-| :--- | :--- | :--- | :--- |
-| **AI Web Search** | **Tavily** | **1,000 Credits/mo** (100 RPM, no credit card required) | [tavily.md](../providers/tavily.md) |
-| **Dynamic Web to Markdown** | **Jina AI Reader** / **Firecrawl** | Jina free API key includes **10M Tokens**; Firecrawl **1,000 Credits/mo** | [jina-ai.md](../providers/jina-ai.md) · [firecrawl.md](../providers/firecrawl.md) |
-| **TTS & Real-Time Voice** | **ElevenLabs** + **LiveKit Cloud** | ElevenLabs: 10,000 chars/mo (non-commercial); LiveKit: 1,000 Agent mins/mo | [elevenlabs.md](../providers/elevenlabs.md) · [livekit.md](../providers/livekit.md) |
-| **Open Weights Hosting & Demos** | **Hugging Face** | Free hosting for open models & datasets + Spaces CPU Basic (2 vCPU / 16 GB) + daily ZeroGPU | [huggingface.md](../providers/huggingface.md) |
-| **Serverless GPU Inference** | **Modal** | **$30/mo free compute credits**, per-second billing on T4/L4/A10G | [modal.md](../providers/modal.md) |
-| **Offline Training & Fine-Tuning** | **Kaggle Notebooks** / **Colab** | Kaggle provides a steady **30 hrs/wk dual T4 GPU + 20 hrs/wk TPU** | [kaggle.md](../providers/kaggle.md) · [google.md](../providers/google.md) |
+| Capability | Recommended Free Provider | Core Free Quota | Card & Commercial Boundaries | Docs & Official Links |
+| :--- | :--- | :--- | :--- | :--- |
+| **AI Web Search** | **Tavily** | **1,000 Credits/mo** (100 RPM) | **No card**; commercial prototypes OK | [Guide](../providers/tavily.md) · [Pricing](https://tavily.com/#pricing) |
+| **Web to Markdown** | **Jina AI Reader** / **Firecrawl** | Jina key: **10M Tokens**; Firecrawl: **1,000 Credits/mo** | **Both card-free** | [Jina](../providers/jina-ai.md) ([Reader](https://jina.ai/reader/)) · [Firecrawl](../providers/firecrawl.md) ([Pricing](https://www.firecrawl.dev/pricing)) |
+| **TTS & Voice AI Agents** | **ElevenLabs** + **LiveKit Cloud** | ElevenLabs 10k chars/mo; LiveKit 1,000 Agent min/mo | ElevenLabs **free tier non-commercial** | [ElevenLabs](../providers/elevenlabs.md) ([Pricing](https://elevenlabs.io/pricing)) · [LiveKit](../providers/livekit.md) |
+| **Weights Hosting & Demos** | **Hugging Face** | Unlimited open models + Spaces 2C16G + ZeroGPU | **No card**; Spaces sleep after 48h idle | [Guide](../providers/huggingface.md) · [Pricing](https://huggingface.co/pricing) |
+| **Serverless GPU Inference** | **Modal** | **$30/mo free compute credits** (T4/L4/A10G/H100) | Card-free limited; budget controls supported | [Guide](../providers/modal.md) · [Pricing](https://modal.com/pricing) |
+| **Offline Training** | **Kaggle Notebooks** / **Colab** | Kaggle steady **30 hrs/wk dual T4 GPU + 20 hrs/wk TPU** | **Both card-free**; no crypto/abuse | [Kaggle](../providers/kaggle.md) ([Docs](https://www.kaggle.com/docs/notebooks)) · [Colab](https://colab.research.google.com/) |
 
 ---
 
@@ -96,6 +96,19 @@ export async function chatWithFallback(prompt: string) {
 > **Important Notice**: [Google Gemini API Free Tier](../providers/google.md), [Mistral Experiment](../providers/mistral.md), [Volcengine Ark Collaboration Program](../providers/volcengine-ark.md), and some `:free` upstream hosts on [OpenRouter](../providers/openrouter.md) **permit using request data for model evaluation or training** under their free-tier terms.
 >
 > **Never** send customer PII, financial data, API keys/secrets, or NDA-protected proprietary source code through free-tier APIs. Always switch to a paid tier with Zero Data Retention commitments or local/self-hosted inference for sensitive workloads.
+
+---
+
+## 7. Referenced Providers & Official Links
+
+| Provider | Handbook Doc | Official Site & Console | Limits & Docs |
+| :--- | :--- | :--- | :--- |
+| **Google Gemini / Colab** | [google.md](../providers/google.md) | [ai.google.dev](https://ai.google.dev/) | [Google Colab](https://colab.research.google.com/) |
+| **Cerebras / Groq** | [cerebras.md](../providers/cerebras.md) · [groq.md](../providers/groq.md) | [Cerebras](https://www.cerebras.ai/pricing) · [Groq](https://groq.com/pricing) | [Cerebras Docs](https://inference-docs.cerebras.ai/) · [Groq Limits](https://console.groq.com/docs/rate-limits) |
+| **OpenRouter / Mistral** | [openrouter.md](../providers/openrouter.md) · [mistral.md](../providers/mistral.md) | [OpenRouter Free](https://openrouter.ai/models?max_price=0) · [Mistral](https://mistral.ai/pricing) | [OpenRouter Limits](https://openrouter.ai/docs/api-reference/limits) · [Mistral Docs](https://docs.mistral.ai/) |
+| **SiliconFlow / Zhipu / Bailian / Ark** | [siliconflow.md](../providers/siliconflow.md) · [zhipu-bigmodel.md](../providers/zhipu-bigmodel.md) · [aliyun.md](../providers/aliyun.md) · [volcengine-ark.md](../providers/volcengine-ark.md) | [SiliconFlow](https://cloud.siliconflow.cn/) · [Zhipu](https://open.bigmodel.cn/) · [Bailian](https://bailian.console.aliyun.com/) · [Ark](https://www.volcengine.com/product/ark) | [SiliconFlow Docs](https://docs.siliconflow.cn/docs/userguide/introduction) · [Zhipu Docs](https://docs.bigmodel.cn/) · [Ark Docs](https://www.volcengine.com/docs/82379) |
+| **Tavily / Jina / Firecrawl** | [tavily.md](../providers/tavily.md) · [jina-ai.md](../providers/jina-ai.md) · [firecrawl.md](../providers/firecrawl.md) | [Tavily](https://tavily.com/#pricing) · [Jina Reader](https://jina.ai/reader/) · [Firecrawl](https://www.firecrawl.dev/pricing) | [Tavily Credits](https://docs.tavily.com/documentation/api-credits) · [Firecrawl Docs](https://docs.firecrawl.dev/) |
+| **Modal / HF / Kaggle / ElevenLabs** | [modal.md](../providers/modal.md) · [huggingface.md](../providers/huggingface.md) · [kaggle.md](../providers/kaggle.md) · [elevenlabs.md](../providers/elevenlabs.md) | [Modal](https://modal.com/pricing) · [HF](https://huggingface.co/pricing) · [Kaggle](https://www.kaggle.com/code) · [ElevenLabs](https://elevenlabs.io/pricing) | [Modal Docs](https://modal.com/docs) · [Spaces Docs](https://huggingface.co/docs/hub/spaces-overview) · [ElevenLabs Docs](https://elevenlabs.io/docs) |
 
 ---
 

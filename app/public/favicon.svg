@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0d1117" />
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#30363d" stroke-width="1.5" />
+  <!-- Geometric 'A' mark -->
+  <path d="M15 47L26.5 17H32.5L44 47H37.8L35.2 39.8H23.8L21.2 47H15ZM25.7 34.4H33.3L29.5 23.6L25.7 34.4Z" fill="#f0f6fc" />
+  <!-- Byte-bit matrix accent (2x2 bits representing 'Byte') -->
+  <rect x="44" y="17" width="6" height="6" rx="1.5" fill="#58a6ff" />
+  <rect x="44" y="26" width="6" height="6" rx="1.5" fill="#0969da" />
+  <rect x="44" y="35" width="6" height="6" rx="1.5" fill="#1f6feb" opacity="0.55" />
+</svg>
