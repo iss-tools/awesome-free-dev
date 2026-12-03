@@ -4,7 +4,7 @@
   <h1>Awesome Free Dev</h1>
 
   <p>
-    <strong>中文</strong> | <a href="./README.en.md">English</a>
+    <strong>中文</strong> | <a href="./README.en.md">English</a> · 在线访问：<a href="https://aibyte.me/">https://aibyte.me/</a>
   </p>
 
   <p>
