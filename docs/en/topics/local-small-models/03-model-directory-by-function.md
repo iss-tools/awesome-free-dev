@@ -6,7 +6,7 @@ category: "AI & Models"
 tags: ["AI", "SLM", "Local LLM", "Model Directory", "Omni", "BEN3", "RAG", "OCR", "Image Generation", "Speech", "LoRA"]
 topic: "local-small-models"
 topicTitle: "Local Small AI Models: From Zero to Production"
-topicDescription: "A complete 11-part beginner-to-production handbook for local AI: local vs. official APIs & relays; full-platform runtimes (including mobile MNN), unified quantization, 5-minute MVP demo; a 12-domain small-model catalog & benchmarks; multi-model orchestration, glossary, downloadable benchmark assets, and consumer-GPU LoRA fine-tuning & GGUF/MNN export."
+topicDescription: "A complete 12-part beginner-to-production handbook for local AI: local vs. official APIs & relays; full-platform runtimes (including mobile MNN & CPU-only deployment), unified quantization, 5-minute MVP demo; a 12-domain small-model catalog & benchmarks; multi-model orchestration, glossary, downloadable benchmark assets, and consumer-GPU LoRA fine-tuning."
 topicOrder: 3
 ---
 
@@ -106,7 +106,7 @@ flowchart TD
 
 * **Mobile (MNN / LiteRT-LM / PocketPal)**: `Qwen3.5-0.8B/2B`, `Gemma 4 E2B`, `LFM2-Audio-1.5B`, `FunctionGemma (270M)`, `SenseVoice Small`, `Moonshine`, `EmbeddingGemma`, `Real-ESRGAN (NCNN)`.
 * **Browser WebGPU (WebLLM / Transformers.js)**: `Qwen2.5-1.5B (q4f16)`, `SmolLM2`, `SmolVLM (256M)`, `Moonshine`.
-* **8GB–16GB CPU-Only Laptop**: `Qwen3.5-4B (Q6_K)`, `Phi-4-mini`, `HY-MT 1.8B`, `GLiClass`, `GLiNER / GLiREL`, `mmBERT`, `FinBERT / Erlangshen`, `LettuceDetect`, `Chronos-2 (120M)`, `YOLO26 Nano`, `BGE-M3`, `SenseVoice`, `Kokoro-82M`.
+* **8GB–32GB CPU-Only Laptop / Linux VPS (see [Part 12: CPU-Only Deployment Playbook](./12-cpu-only-local-deployment-guide.md))**: `BitNet-b1.58-2B-4T (0.4GB)`, `Qwen3.5-4B`, `Phi-4-mini`, `Qwen3-30B-A3B` (32GB DDR5), `HY-MT 1.8B`, `GLiClass`, `GLiNER / GLiREL`, `mmBERT`, `FinBERT / Erlangshen`, `LettuceDetect`, `Chronos-2`, `YOLO26 Nano`, `BGE-M3`, `SenseVoice`, `Kokoro-82M`, `DeepFilterNet3`.
 * **8GB VRAM Gaming Laptop**: `Qwen3.5-9B (Q4_K_M)`, `Phi-4-multimodal (5.6B)`, `UI-TARS 7B`, `BEN3 / BEN2`, `PaddleOCR-VL (0.9B)`, `FLUX.2 Klein` / `Z-Image-Turbo`, `Wan 2.2 5B`, `ACE-Step` + CPU encoders.
 * **16–32GB Mac or 12–24GB GPU Rig**: `Qwen3-30B-A3B`, `Qwen3-Omni-30B-A3B`, `MiniCPM-o`, `Kyutai Moshi (7B)`, `Devstral Small (24B)`, `Gemma 4 26B-A4B` (via `Strata` on 12–16GB cards), `SAM 3`, `MiniCPM-OCR`, `DeepSeek-OCR`, `CosyVoice`.
 

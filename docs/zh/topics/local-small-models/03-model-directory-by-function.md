@@ -6,7 +6,7 @@ category: "AI 与模型"
 tags: ["AI", "SLM", "本地部署", "模型索引", "Omni", "BEN3", "RAG", "OCR", "生图", "语音", "LoRA"]
 topic: "local-small-models"
 topicTitle: "本地部署 AI 小模型从入门到实战"
-topicDescription: "零基础也能看懂的本地 AI 完整指南（共 11 篇）：先厘清本地部署与官方 API/中转站/大模型厂商的取舍，再讲透全平台推理基座（含移动端 MNN）、量化命名规则与 5 分钟 MVP 实测，随后按 12 大功能建立小模型索引与逐一深度评测，最后附多模型编排、术语词典、可下载图文/音频的自测题库与消费级显卡 LoRA 微调导出实战。"
+topicDescription: "零基础也能看懂的本地 AI 完整指南（共 12 篇）：覆盖本地 vs 云端 API、全平台推理基座（含移动端 MNN 与零显卡纯 CPU 专项部署）、量化规则与 5 分钟 MVP、12 大功能小模型索引与深度评测、多模型编排、术语词典、可下载素材自测题库与消费级显卡 LoRA 微调导出实战。"
 topicOrder: 3
 ---
 
@@ -198,7 +198,7 @@ flowchart TD
 
 * **📱 手机端（Android / iOS，MNN / LiteRT-LM / PocketPal）**：`Qwen3.5-0.8B/2B`、`Gemma 4 E2B`、`LFM2-Audio-1.5B`、`FunctionGemma (270M)`、`SenseVoice Small`、`Moonshine`、`EmbeddingGemma`、`Real-ESRGAN (NCNN)`。
 * **🌐 纯浏览器零服务器（WebLLM / Transformers.js）**：`Qwen2.5-1.5B (q4f16)`、`SmolLM2`、`SmolVLM (256M)`、`Moonshine`、`All-MiniLM`。
-* **💻 普通轻薄本（8GB–16GB 内存无独显）**：`Qwen3.5-4B (Q6_K)`、`Phi-4-mini (3.8B)`、`HY-MT 1.8B`、`GLiClass`（分类打标）、`GLiNER / GLiREL`（实体/关系抽取）、`mmBERT`、`FinBERT / Erlangshen`（情感）、`LettuceDetect`（幻觉核验）、`Chronos-2 (120M)`、`YOLO26 Nano`、`BGE-M3`、`SenseVoice Small`、`Kokoro-82M`。
+* **💻 普通轻薄本 / 无显卡 Linux VPS（纯 CPU 8GB–32GB 内存，详解见 [第 12 篇纯 CPU 实战](./12-cpu-only-local-deployment-guide.md)）**：`BitNet-b1.58-2B-4T (0.4GB)`、`Qwen3.5-4B (Q4_K_M/Q6_K)`、`Phi-4-mini (3.8B)`、`Qwen3-30B-A3B`（32GB DDR5）、`HY-MT 1.8B`、`GLiClass`、`GLiNER / GLiREL`、`mmBERT`、`FinBERT / Erlangshen`、`LettuceDetect`、`Chronos-2`、`YOLO26 Nano`、`BGE-M3`、`SenseVoice Small`、`Kokoro-82M`、`DeepFilterNet3`。
 * **🎮 8GB 独显游戏本（如 RTX 4060）**：`Qwen3.5-9B (Q4_K_M)`、`Phi-4-multimodal (5.6B)`、`UI-TARS 7B`、`BEN3 / BEN2`（抠图）、`PaddleOCR-VL (0.9B)`、`FLUX.2 Klein` / `Z-Image-Turbo`（生图）、`Wan 2.2 5B`（视频）、`ACE-Step`（音乐）+ CPU 常驻 `BGE-M3` / `GLiNER`。
 * **🖥️ 16GB–32GB Mac 或 12–24GB 高配独显**：`Qwen3-30B-A3B`、`Qwen3-Omni-30B-A3B`、`MiniCPM-o`、`Kyutai Moshi (7B)`、`Devstral Small (24B)`、`Gemma 4 26B-A4B`（12–16GB 卡配合 `Strata`）、`SAM 3`、`MiniCPM-OCR`、`DeepSeek-OCR`、`CosyVoice`。
 

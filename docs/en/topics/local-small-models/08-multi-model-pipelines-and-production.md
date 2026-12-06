@@ -6,7 +6,7 @@ category: "AI & Models"
 tags: ["AI", "SLM", "Architecture", "RAG", "Strata", "Ollama", "vLLM", "llama-swap", "Local LLM"]
 topic: "local-small-models"
 topicTitle: "Local Small AI Models: From Zero to Production"
-topicDescription: "A complete 11-part beginner-to-production handbook for local AI: local vs. official APIs & relays; full-platform runtimes (including mobile MNN), unified quantization, 5-minute MVP demo; a 12-domain small-model catalog & benchmarks; multi-model orchestration, glossary, downloadable benchmark assets, and consumer-GPU LoRA fine-tuning & GGUF/MNN export."
+topicDescription: "A complete 12-part beginner-to-production handbook for local AI: local vs. official APIs & relays; full-platform runtimes (including mobile MNN & CPU-only deployment), unified quantization, 5-minute MVP demo; a 12-domain small-model catalog & benchmarks; multi-model orchestration, glossary, downloadable benchmark assets, and consumer-GPU LoRA fine-tuning."
 topicOrder: 8
 ---
 

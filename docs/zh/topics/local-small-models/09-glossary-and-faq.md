@@ -6,7 +6,7 @@ category: "AI 与模型"
 tags: ["AI", "SLM", "术语词典", "入门指南", "FAQ", "本地部署"]
 topic: "local-small-models"
 topicTitle: "本地部署 AI 小模型从入门到实战"
-topicDescription: "零基础也能看懂的本地 AI 完整指南（共 11 篇）：先厘清本地部署与官方 API/中转站/大模型厂商的取舍，再讲透全平台推理基座（含移动端 MNN）、量化命名规则与 5 分钟 MVP 实测，随后按 12 大功能建立小模型索引与逐一深度评测，最后附多模型编排、术语词典、可下载图文/音频的自测题库与消费级显卡 LoRA 微调导出实战。"
+topicDescription: "零基础也能看懂的本地 AI 完整指南（共 12 篇）：覆盖本地 vs 云端 API、全平台推理基座（含移动端 MNN 与零显卡纯 CPU 专项部署）、量化规则与 5 分钟 MVP、12 大功能小模型索引与深度评测、多模型编排、术语词典、可下载素材自测题库与消费级显卡 LoRA 微调导出实战。"
 topicOrder: 9
 ---
 
@@ -67,6 +67,7 @@ topicOrder: 9
 | **零样本分类 / 多标签打标 / ABSA** | **零样本分类**（如 `GLiClass`）不用训练，直接传新标签就能分类；**多标签**允许一句话同时命中多个标签（如同时属于“物流异常”和“退款售后”）；**ABSA（属性级情感）** 能把“屏幕很棒但续航太差”拆解为“屏幕正面、续航负面”。 |
 | **主题建模（Topic Modeling）与幻觉核验（NLI）** | **主题建模**（如 `BERTopic`）用向量聚类自动总结十万条评论里的热点话题；**幻觉核验 / NLI**（如 `LettuceDetect`、`Vectara HHEM`）用编码器小模型逐句甚至逐词比对摘要与原文，揪出 AI 胡编乱造的内容。 |
 | **Inpainting（无痕修复）与 Tabular ICL** | **Inpainting**（如 `LaMa` / `IOPaint`）涂抹擦除图片水印或路人并智能补全背景；**Tabular ICL**（如 `TabICL`、`TabPFN`）直接把 CSV/Excel 表格送进百兆基础模型零样本预测，无需像传统 XGBoost 反复调参。 |
+| **BitNet (1.58-bit) 与投机解码（Speculative Decoding）** | **BitNet** 把权重原生压缩到 `{-1, 0, +1}` 三值，用整数加减取代浮点乘法，纯 CPU 省内存又省电；**投机解码** 让超小草稿模型快速猜出 3–4 个词，再由大模型一次批量校验，显著拉高纯 CPU / 单卡吐字速度（详见 [第 12 篇](./12-cpu-only-local-deployment-guide.md)）。 |
 | **DiT / Steps / CFG（本地生图/视频术语）** | **DiT** 是新一代基于 Transformer 的生图与视频架构（如 FLUX / Z-Image / SANA / Wan 2.2）；**Steps** 是去噪步数（Turbo/Schnell 模型 4–8 步即可）；**CFG** 控制画面有多听提示词的话（FLUX Schnell 设为 `1.0`）。 |
 
 ---
@@ -85,8 +86,8 @@ topicOrder: 9
    * **答**：日常图省心、对接插件多用 **Ollama**（或 LM Studio）；追求极限出字速度和更低发热，优先在 LM Studio 中选择 **MLX 版本**或直接跑 `mlx-lm`。
 6. **Q：为什么我用本地模型做 JSON 提取，偶尔多出一句“好的，以下是 JSON：”导致程序 `JSON.parse` 报错？**
    * **答**：不要靠 Prompt 祈祷，必须在 API 请求里传 **`response_format: { type: "json_schema", ... }`** 启用约束解码（详见 [第 5 篇示例](./05-coding-tools-and-extraction-models.md)）。
-7. **Q：没有独立显卡的普通办公笔记本，本地 AI 还能干什么？**
-   * **答**：大有可为！纯 CPU 跑 **`GLiNER`（实体抽取/脱敏）、`ModernBERT`（分类/重排）、`BGE-M3`（本地知识库检索）、`SenseVoice Small`（中文语音转文字）、`Kokoro-82M`（英文配音）、`HY-MT 1.8B`（本地翻译）** 全部飞快，且完全不花一分钱。
-8. **Q：本专题 11 篇怎么按顺序读最高效？**
-   * **零基础新手**：依次读 [第 1 篇](./01-local-vs-api-and-llm-landscape.md) → [第 2 篇（照着跑通 MVP）](./02-runtimes-quantization-and-mvp-demo.md) → [第 3 篇（12 大功能总索引）](./03-model-directory-by-function.md) → [第 10 篇（拿现成图文/音频自测）](./10-benchmark-test-suite.md)，遇到不懂的词随时翻本篇词典。
-   * **有明确需求的开发者**：直接从 [第 3 篇功能索引](./03-model-directory-by-function.md) 跳转到对应第 4–7 篇抄模型与代码，参考 [第 8 篇编排](./08-multi-model-pipelines-and-production.md) 上线，用 [第 10 篇自测题库](./10-benchmark-test-suite.md) 横向验收；若垂直业务仍有瓶颈，再看 [第 11 篇本地 LoRA 微调与 GGUF/MNN 导出](./11-local-finetuning-lora-and-export.md)。
+7. **Q：没有独立显卡的普通办公笔记本或 Linux VPS，本地 AI 还能干什么？**
+   * **答**：大有可为！纯 CPU 跑 **`GLiClass`、`GLiNER`、`mmBERT`、`BGE-M3`、`SenseVoice Small`、`Kokoro-82M`、`DeepFilterNet3`、`BitNet-b1.58-2B-4T`、`Qwen3.5-4B`**，甚至在 32GB DDR5 上跑 **`Qwen3-30B-A3B`** 稀疏 MoE 全部可用——详见专门整理的 [**第 12 篇：零显卡纯 CPU 本地部署完全实战**](./12-cpu-only-local-deployment-guide.md)。
+8. **Q：本专题 12 篇怎么按顺序读最高效？**
+   * **零基础新手**：依次读 [第 1 篇](./01-local-vs-api-and-llm-landscape.md) → [第 2 篇（照着跑通 MVP）](./02-runtimes-quantization-and-mvp-demo.md) → [第 3 篇（12 大功能总索引）](./03-model-directory-by-function.md) → [第 10 篇（拿现成图文/音频自测）](./10-benchmark-test-suite.md)，无独显用户重点看 [第 12 篇纯 CPU 指南](./12-cpu-only-local-deployment-guide.md)。
+   * **有明确需求的开发者**：直接从 [第 3 篇功能索引](./03-model-directory-by-function.md) 跳转到对应第 4–7 篇抄模型与代码，参考 [第 8 篇编排](./08-multi-model-pipelines-and-production.md) 上线，用 [第 10 篇自测题库](./10-benchmark-test-suite.md) 横向验收；若垂直业务仍有瓶颈，再看 [第 11 篇本地 LoRA 微调](./11-local-finetuning-lora-and-export.md)。

@@ -6,7 +6,7 @@ category: "AI 与模型"
 tags: ["AI", "SLM", "Coding Agent", "Function Calling", "NER", "GLiNER", "GLiClass", "ModernBERT", "情感分析", "文本分类", "Guardrails"]
 topic: "local-small-models"
 topicTitle: "本地部署 AI 小模型从入门到实战"
-topicDescription: "零基础也能看懂的本地 AI 完整指南（共 11 篇）：先厘清本地部署与官方 API/中转站/大模型厂商的取舍，再讲透全平台推理基座（含移动端 MNN）、量化命名规则与 5 分钟 MVP 实测，随后按 12 大功能建立小模型索引与逐一深度评测，最后附多模型编排、术语词典、可下载图文/音频的自测题库与消费级显卡 LoRA 微调导出实战。"
+topicDescription: "零基础也能看懂的本地 AI 完整指南（共 12 篇）：覆盖本地 vs 云端 API、全平台推理基座（含移动端 MNN 与零显卡纯 CPU 专项部署）、量化规则与 5 分钟 MVP、12 大功能小模型索引与深度评测、多模型编排、术语词典、可下载素材自测题库与消费级显卡 LoRA 微调导出实战。"
 topicOrder: 5
 ---
 

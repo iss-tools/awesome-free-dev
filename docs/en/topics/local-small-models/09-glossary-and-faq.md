@@ -6,7 +6,7 @@ category: "AI & Models"
 tags: ["AI", "SLM", "Glossary", "Beginner Guide", "FAQ", "Local LLM"]
 topic: "local-small-models"
 topicTitle: "Local Small AI Models: From Zero to Production"
-topicDescription: "A complete 11-part beginner-to-production handbook for local AI: local vs. official APIs & relays; full-platform runtimes (including mobile MNN), unified quantization, 5-minute MVP demo; a 12-domain small-model catalog & benchmarks; multi-model orchestration, glossary, downloadable benchmark assets, and consumer-GPU LoRA fine-tuning & GGUF/MNN export."
+topicDescription: "A complete 12-part beginner-to-production handbook for local AI: local vs. official APIs & relays; full-platform runtimes (including mobile MNN & CPU-only deployment), unified quantization, 5-minute MVP demo; a 12-domain small-model catalog & benchmarks; multi-model orchestration, glossary, downloadable benchmark assets, and consumer-GPU LoRA fine-tuning."
 topicOrder: 9
 ---
 
@@ -55,6 +55,7 @@ Overwhelmed by `MoE`, `Q4_K_M`, `KV Cache`, `TTFT`, `RAG`, and `LoRA`? Bookmark 
 * **Zero-Shot / Multi-Label Classification & ABSA**: Classifying text into unseen label sets without retraining (`GLiClass`), assigning multiple labels simultaneously, and splitting mixed reviews by target attribute (`ABSA`, e.g., *screen → positive, battery → negative*).
 * **Topic Modeling & Hallucination Verification (NLI)**: Unsupervised clustering of large text corpora into topics (`BERTopic` + local embeddings) and encoder-based groundedness verification (`LettuceDetect`, `Vectara HHEM`) that flags unsupported spans in summaries or RAG outputs.
 * **Inpainting & Tabular ICL**: Seamless object/watermark erasure (`LaMa` / `IOPaint`) and zero-shot tabular prediction over CSV/DB tables (`TabICL`, `TabPFN`) without manual tree-model hyperparameter sweeps.
+* **BitNet (1.58-bit) & Speculative Decoding**: Native ternary weights (`{-1, 0, +1}`) replacing FP multiplications with integer adds for tiny, power-saving CPU inference; **Speculative Decoding** pairs a fast draft model with a larger verifier to boost pure-CPU/single-GPU tok/s ([Part 12](./12-cpu-only-local-deployment-guide.md)).
 * **DiT / Steps / CFG (Image & Video Gen)**: Diffusion Transformer architecture (`FLUX`, `Z-Image`, `SANA`, `Wan 2.2`), denoising step count (4–8 for Turbo/Schnell), and prompt guidance scale (`CFG = 1.0` for FLUX Schnell).
 
 ---
@@ -67,5 +68,5 @@ Overwhelmed by `MoE`, `Q4_K_M`, `KV Cache`, `TTFT`, `RAG`, and `LoRA`? Bookmark 
 4. **Why did `Q2_K` turn my small model into a repetitive mess?** Never use Q2/Q3 on `<= 9B` models. Use `Q6_K / Q8_0` for `<= 4B` and `Q4_K_M` for `7B–14B`.
 5. **Should Mac users choose Ollama or MLX?** Ollama/LM Studio for fastest ecosystem setup; **MLX** (`mlx-lm` or MLX backend in LM Studio) for peak Apple Silicon tokens/sec.
 6. **Why does `JSON.parse` occasionally fail on local SLMs?** Never rely on prompting alone—pass `response_format: { type: "json_schema", ... }` to enforce constrained decoding ([Part 5](./05-coding-tools-and-extraction-models.md)).
-7. **What works great on a CPU-only office laptop?** `GLiNER`, `ModernBERT`, `BGE-M3`, `SenseVoice Small`, `Kokoro-82M`, and `HY-MT 1.8B` all run fast on pure CPU.
-8. **Recommended reading order (11 parts)?** Beginners: [Part 1](./01-local-vs-api-and-llm-landscape.md) → [Part 2 (MVP)](./02-runtimes-quantization-and-mvp-demo.md) → [Part 3 (12-Domain Index)](./03-model-directory-by-function.md) → [Part 10 (Hands-On Test Suite)](./10-benchmark-test-suite.md). Builders: jump from [Part 3](./03-model-directory-by-function.md) to Parts 4–7, wire up [Part 8](./08-multi-model-pipelines-and-production.md), benchmark with [Part 10](./10-benchmark-test-suite.md), and fine-tune your own specialist in [Part 11](./11-local-finetuning-lora-and-export.md).
+7. **What works great on a CPU-only laptop or GPU-free Linux VPS?** `GLiClass`, `GLiNER`, `mmBERT`, `BGE-M3`, `SenseVoice Small`, `Kokoro-82M`, `DeepFilterNet3`, `BitNet-b1.58-2B-4T`, `Qwen3.5-4B`, and even `Qwen3-30B-A3B` on 32GB DDR5—see the dedicated [**Part 12: CPU-Only Local AI Deployment Playbook**](./12-cpu-only-local-deployment-guide.md).
+8. **Recommended reading order (12 parts)?** Beginners: [Part 1](./01-local-vs-api-and-llm-landscape.md) → [Part 2 (MVP)](./02-runtimes-quantization-and-mvp-demo.md) → [Part 3 (12-Domain Index)](./03-model-directory-by-function.md) → [Part 10 (Hands-On Test Suite)](./10-benchmark-test-suite.md) (plus [Part 12](./12-cpu-only-local-deployment-guide.md) if you have no GPU). Builders: jump from [Part 3](./03-model-directory-by-function.md) to Parts 4–7, wire up [Part 8](./08-multi-model-pipelines-and-production.md), benchmark with [Part 10](./10-benchmark-test-suite.md), and fine-tune in [Part 11](./11-local-finetuning-lora-and-export.md).

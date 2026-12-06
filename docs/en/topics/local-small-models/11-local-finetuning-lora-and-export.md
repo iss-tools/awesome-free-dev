@@ -6,7 +6,7 @@ category: "AI & Models"
 tags: ["AI", "SLM", "LoRA", "QLoRA", "Unsloth", "LLaMA-Factory", "Fine-Tuning", "GGUF", "MNN", "Local LLM"]
 topic: "local-small-models"
 topicTitle: "Local Small AI Models: From Zero to Production"
-topicDescription: "A complete 11-part beginner-to-production handbook for local AI: local vs. official APIs & relays; full-platform runtimes (including mobile MNN), unified quantization, 5-minute MVP demo; a 12-domain small-model catalog & benchmarks; multi-model orchestration, glossary, downloadable benchmark assets, and consumer-GPU LoRA fine-tuning & GGUF/MNN export."
+topicDescription: "A complete 12-part beginner-to-production handbook for local AI: local vs. official APIs & relays; full-platform runtimes (including mobile MNN & CPU-only deployment), unified quantization, 5-minute MVP demo; a 12-domain small-model catalog & benchmarks; multi-model orchestration, glossary, downloadable benchmark assets, and consumer-GPU LoRA fine-tuning."
 topicOrder: 11
 ---
 
@@ -139,4 +139,4 @@ python MNN/transformers/llm/export/llmexport.py \
 
 ---
 
-You have completed all 11 chapters of *Local Small AI Models: From Zero to Production*. Revisit the [12-Domain Directory (Part 3)](./03-model-directory-by-function.md) or run your models through the [Hands-On Test Suite (Part 10)](./10-benchmark-test-suite.md) anytime.
+Running on a **GPU-free laptop, mini-PC, or Linux VPS**? Finish with [**Part 12: CPU-Only Local AI Deployment Playbook**](./12-cpu-only-local-deployment-guide.md), or revisit the [12-Domain Directory (Part 3)](./03-model-directory-by-function.md) and [Hands-On Test Suite (Part 10)](./10-benchmark-test-suite.md).

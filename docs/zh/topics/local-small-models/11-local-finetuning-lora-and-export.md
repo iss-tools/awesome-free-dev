@@ -6,7 +6,7 @@ category: "AI 与模型"
 tags: ["AI", "SLM", "LoRA", "QLoRA", "Unsloth", "LLaMA-Factory", "微调", "GGUF", "MNN", "本地部署"]
 topic: "local-small-models"
 topicTitle: "本地部署 AI 小模型从入门到实战"
-topicDescription: "零基础也能看懂的本地 AI 完整指南（共 11 篇）：先厘清本地部署与官方 API/中转站/大模型厂商的取舍，再讲透全平台推理基座（含移动端 MNN）、量化命名规则与 5 分钟 MVP 实测，随后按 12 大功能建立小模型索引与逐一深度评测，最后附多模型编排、术语词典、可下载图文/音频的自测题库与消费级显卡 LoRA 微调导出实战。"
+topicDescription: "零基础也能看懂的本地 AI 完整指南（共 12 篇）：覆盖本地 vs 云端 API、全平台推理基座（含移动端 MNN 与零显卡纯 CPU 专项部署）、量化规则与 5 分钟 MVP、12 大功能小模型索引与深度评测、多模型编排、术语词典、可下载素材自测题库与消费级显卡 LoRA 微调导出实战。"
 topicOrder: 11
 ---
 
@@ -178,4 +178,4 @@ python MNN/transformers/llm/export/llmexport.py \
 
 ---
 
-恭喜你走完《本地部署 AI 小模型从入门到实战》全部 11 篇完整闭环！随时回到 [第 3 篇：12 大功能全景索引](./03-model-directory-by-function.md) 速查选型，或用 [第 10 篇：实战自测题库](./10-benchmark-test-suite.md) 检验你最新部署的本地小模型。
+如果你的主力设备**没有独立显卡**（办公轻薄本、迷你主机或普通 Linux VPS），别错过最后一篇纯 CPU 榨干实战：[**第 12 篇：零显卡纯 CPU 本地部署完全实战**](./12-cpu-only-local-deployment-guide.md)。也可随时回到 [第 3 篇：12 大功能全景索引](./03-model-directory-by-function.md) 或 [第 10 篇：实战自测题库](./10-benchmark-test-suite.md)。
