@@ -10,6 +10,7 @@ export interface Props {
 const { locale } = Astro.props;
 const topics = await getTopics(locale);
 const t = UI[locale];
+const defaultSlug = topics[0]?.slug ?? "";
 ---
 
 <BaseLayout
@@ -20,8 +21,8 @@ const t = UI[locale];
   subPath="topics/"
   activeNav="topics"
 >
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <header class="pb-5 border-b mb-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <header class="pb-5 border-b mb-6">
       <div class="text-xs font-mono text-[var(--text-faint)] mb-2">
         {t.badgeTopic} · {topics.length} {t.statTopics}
       </div>
@@ -29,35 +30,252 @@ const t = UI[locale];
       <p class="mt-2 text-sm text-[var(--text-muted)]">{t.sectionTopicsSubtitle}</p>
     </header>
 
-    <div class="space-y-6">
-      {topics.map((series) => (
-        <section class="surface-card rounded-lg p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-            <h2 class="text-lg font-bold text-[var(--text)]">
-              <a href={series.url} class="hover:text-[var(--accent-text)] transition-colors">
-                {series.title}
-              </a>
+    <div
+      id="topics-split-root"
+      data-default-slug={defaultSlug}
+      class="flex flex-col lg:flex-row items-start gap-6 lg:gap-8"
+    >
+      <!-- Left Panel: Topic List -->
+      <aside class="w-full lg:w-80 xl:w-[22rem] shrink-0 lg:sticky lg:top-20">
+        <div class="surface-card rounded-xl p-3">
+          <div class="flex items-center justify-between px-2.5 pb-2.5 mb-2 border-b">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              {t.topicsListTitle}
             </h2>
-            <div class="flex items-center gap-3 text-xs font-mono text-[var(--text-faint)] shrink-0">
-              <span>{t.chaptersCount(series.chapters.length)}</span>
-              {series.updatedDate && <span>{series.updatedDate}</span>}
-            </div>
+            <span class="text-[11px] font-mono text-[var(--text-faint)]">{topics.length}</span>
           </div>
-          <p class="text-sm text-[var(--text-muted)] leading-relaxed mb-4">{series.description}</p>
 
-          <ol class="space-y-1.5 border-t pt-4 text-sm">
-            {series.chapters.map((ch, idx) => (
-              <li class="flex items-center justify-between gap-3">
-                <a href={ch.url} class="text-[var(--text)] hover:text-[var(--accent-text)] transition-colors truncate">
-                  <span class="font-mono text-xs text-[var(--text-faint)] mr-2">{String(idx + 1).padStart(2, "0")}.</span>
-                  {ch.displayName}
-                </a>
-                {ch.pubDate && <span class="text-xs font-mono text-[var(--text-faint)] shrink-0">{ch.pubDate}</span>}
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+          <ul class="space-y-1.5" role="tablist" aria-label={t.topicsListTitle}>
+            {topics.map((series, idx) => {
+              const isDefault = idx === 0;
+              return (
+                <li>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isDefault ? "true" : "false"}
+                    data-topic-tab={series.slug}
+                    class={`w-full text-left p-3 rounded-lg border transition-colors cursor-pointer ${
+                      isDefault
+                        ? "border-[var(--accent)]/40 bg-[var(--accent-soft)]"
+                        : "border-transparent hover:bg-[var(--bg-subtle)] hover:border-[var(--border)]"
+                    }`}
+                  >
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span
+                        data-topic-tab-title
+                        class={`text-sm font-semibold leading-snug ${
+                          isDefault ? "text-[var(--accent-text)]" : "text-[var(--text)]"
+                        }`}
+                      >
+                        {series.title}
+                      </span>
+                      <span class="shrink-0 px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border text-[11px] font-mono text-[var(--text-faint)]">
+                        {t.chaptersCount(series.chapters.length)}
+                      </span>
+                    </div>
+                    <p class="text-xs text-[var(--text-muted)] line-clamp-2 leading-relaxed">
+                      {series.description}
+                    </p>
+                    {series.updatedDate && (
+                      <div class="mt-2 text-[11px] font-mono text-[var(--text-faint)]">
+                        {t.updatedAt} {series.updatedDate}
+                      </div>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Right Panel: File / Chapter List for Active Topic -->
+      <section class="min-w-0 flex-1 w-full">
+        {topics.map((series, idx) => {
+          const isDefault = idx === 0;
+          const firstChapter = series.chapters[0];
+          return (
+            <div
+              role="tabpanel"
+              data-topic-panel={series.slug}
+              class={isDefault ? "block" : "hidden"}
+            >
+              <div class="surface-card rounded-xl p-5 sm:p-6">
+                <!-- Selected Topic Summary Header -->
+                <div class="pb-5 mb-5 border-b">
+                  <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-mono text-[var(--text-faint)]">
+                      <span class="px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium">
+                        {t.topicFilesTitle}
+                      </span>
+                      <span>·</span>
+                      <span>{t.chaptersCount(series.chapters.length)}</span>
+                      {series.updatedDate && (
+                        <>
+                          <span>·</span>
+                          <span>{t.updatedAt} {series.updatedDate}</span>
+                        </>
+                      )}
+                    </div>
+
+                    {firstChapter && (
+                      <a
+                        href={firstChapter.url}
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--accent)] text-white text-xs font-medium hover:bg-[var(--accent-hover)] transition-colors"
+                      >
+                        <span>{t.startReading}</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    )}
+                  </div>
+
+                  <h2 class="text-xl font-bold tracking-tight text-[var(--text)]">
+                    <a href={series.url} class="hover:text-[var(--accent-text)] transition-colors">
+                      {series.title}
+                    </a>
+                  </h2>
+                  <p class="mt-2 text-sm text-[var(--text-muted)] leading-relaxed">
+                    {series.description}
+                  </p>
+
+                  {series.chapters.length >= 5 && (
+                    <div class="mt-4">
+                      <input
+                        type="search"
+                        data-topic-filter
+                        placeholder={t.filterFilesPlaceholder}
+                        class="w-full sm:max-w-sm px-3 py-1.5 rounded-lg border bg-[var(--bg-subtle)] text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <!-- File / Chapter Rows -->
+                <ol class="divide-y" data-topic-file-list>
+                  {series.chapters.map((ch, chIdx) => (
+                    <li
+                      data-topic-file-item
+                      data-search-text={`${ch.displayName} ${ch.description}`.toLowerCase()}
+                    >
+                      <a
+                        href={ch.url}
+                        class="group flex items-start gap-3.5 py-3.5 px-2 -mx-2 rounded-lg hover:bg-[var(--bg-subtle)] transition-colors"
+                      >
+                        <span class="shrink-0 mt-0.5 inline-flex items-center justify-center w-7 h-7 rounded-md border bg-[var(--bg-subtle)] group-hover:border-[var(--accent)]/40 group-hover:text-[var(--accent-text)] font-mono text-xs font-semibold text-[var(--text-faint)] transition-colors">
+                          {String(chIdx + 1).padStart(2, "0")}
+                        </span>
+
+                        <div class="min-w-0 flex-1">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-sm sm:text-[15px] font-semibold text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors leading-snug">
+                              {ch.displayName}
+                            </h3>
+                            <div class="flex items-center gap-2 text-[11px] font-mono text-[var(--text-faint)] shrink-0">
+                              {ch.pubDate && <span>{ch.pubDate}</span>}
+                              <span>· {t.readingTime(ch.readingMinutes)}</span>
+                            </div>
+                          </div>
+                          {ch.description && (
+                            <p class="mt-1 text-xs text-[var(--text-muted)] line-clamp-2 leading-relaxed">
+                              {ch.description}
+                            </p>
+                          )}
+                        </div>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+
+                <p
+                  data-topic-empty
+                  class="hidden py-8 text-center text-xs text-[var(--text-faint)]"
+                >
+                  {t.noMatchingFiles}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </section>
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  const root = document.getElementById("topics-split-root");
+  if (root) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-topic-tab]"));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-topic-panel]"));
+    const defaultSlug = root.dataset.defaultSlug || tabs[0]?.dataset.topicTab || "";
+
+    const activeTabClasses = ["border-[var(--accent)]/40", "bg-[var(--accent-soft)]"];
+    const idleTabClasses = ["border-transparent", "hover:bg-[var(--bg-subtle)]", "hover:border-[var(--border)]"];
+
+    function selectTopic(slug: string, updateHash = false) {
+      const targetSlug = tabs.some((t) => t.dataset.topicTab === slug) ? slug : defaultSlug;
+
+      tabs.forEach((tab) => {
+        const active = tab.dataset.topicTab === targetSlug;
+        tab.setAttribute("aria-selected", String(active));
+        tab.classList.toggle(activeTabClasses[0], active);
+        tab.classList.toggle(activeTabClasses[1], active);
+        idleTabClasses.forEach((cls) => tab.classList.toggle(cls, !active));
+
+        const titleEl = tab.querySelector<HTMLElement>("[data-topic-tab-title]");
+        if (titleEl) {
+          titleEl.classList.toggle("text-[var(--accent-text)]", active);
+          titleEl.classList.toggle("text-[var(--text)]", !active);
+        }
+      });
+
+      panels.forEach((panel) => {
+        const active = panel.dataset.topicPanel === targetSlug;
+        panel.classList.toggle("hidden", !active);
+        panel.classList.toggle("block", active);
+      });
+
+      if (updateHash && targetSlug) {
+        try {
+          history.replaceState(null, "", `#${encodeURIComponent(targetSlug)}`);
+        } catch (_) {}
+      }
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const slug = tab.dataset.topicTab;
+        if (slug) selectTopic(slug, true);
+      });
+    });
+
+    // Per-panel file filter
+    panels.forEach((panel) => {
+      const input = panel.querySelector<HTMLInputElement>("[data-topic-filter]");
+      const items = Array.from(panel.querySelectorAll<HTMLElement>("[data-topic-file-item]"));
+      const emptyEl = panel.querySelector<HTMLElement>("[data-topic-empty]");
+      if (!input) return;
+
+      input.addEventListener("input", () => {
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+        items.forEach((item) => {
+          const match = !q || (item.dataset.searchText || "").includes(q);
+          item.classList.toggle("hidden", !match);
+          if (match) visible++;
+        });
+        emptyEl?.classList.toggle("hidden", visible > 0);
+      });
+    });
+
+    const initialFromHash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+    if (initialFromHash) {
+      selectTopic(initialFromHash, false);
+    }
+
+    window.addEventListener("hashchange", () => {
+      const nextSlug = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (nextSlug) selectTopic(nextSlug, false);
+    });
+  }
+</script>

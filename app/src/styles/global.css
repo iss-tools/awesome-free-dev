@@ -476,3 +476,55 @@ mark {
   padding: 0 0.15rem;
   font-weight: 600;
 }
+
+/* Collapsible left & right panels on detail pages */
+#doc-left-edge-expand,
+#doc-right-edge-expand {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  #doc-left-sidebar {
+    margin-right: 2rem;
+    transition: width 0.2s ease, margin 0.2s ease, padding 0.2s ease, opacity 0.15s ease;
+  }
+
+  html.doc-left-collapsed #doc-left-sidebar {
+    width: 0;
+    min-width: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-right-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  html.doc-left-collapsed #doc-left-edge-expand {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1280px) {
+  #doc-right-toc {
+    margin-left: 2rem;
+    transition: width 0.2s ease, margin 0.2s ease, padding 0.2s ease, opacity 0.15s ease;
+  }
+
+  html.doc-right-collapsed #doc-right-toc {
+    width: 0;
+    min-width: 0;
+    margin-left: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-left-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  html.doc-right-collapsed #doc-right-edge-expand {
+    display: inline-flex;
+  }
+}

@@ -97,7 +97,7 @@ const structuredData = jsonLd || defaultJsonLd;
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
-    <!-- Zero-FOUC theme bootstrap -->
+    <!-- Zero-FOUC theme & doc sidebar state bootstrap -->
     <script is:inline>
       (function () {
         try {
@@ -105,6 +105,12 @@ const structuredData = jsonLd || defaultJsonLd;
           const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
           const isDark = saved === "dark" || (!saved && prefersDark);
           document.documentElement.classList.toggle("dark", isDark);
+          if (localStorage.getItem("afd-doc-left-collapsed") === "1") {
+            document.documentElement.classList.add("doc-left-collapsed");
+          }
+          if (localStorage.getItem("afd-doc-right-collapsed") === "1") {
+            document.documentElement.classList.add("doc-right-collapsed");
+          }
         } catch (_) {}
       })();
     </script>
