@@ -236,6 +236,40 @@ const t = UI[locale];
         </ul>
       </details>
 
+      <details open={currentKind === "topics"}>
+        <summary class="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] py-1 cursor-pointer">
+          {t.sidebarTopicsTitle} ({topics.length})
+        </summary>
+        <div class="mt-1 space-y-2 pl-2 border-l">
+          {topics.map((series) => (
+            <div>
+              <a
+                href={series.url}
+                class="block px-2 py-1 text-xs font-semibold text-[var(--text)] hover:text-[var(--accent-text)] truncate"
+              >
+                {series.title}
+              </a>
+              <ul class="space-y-0.5 pl-1">
+                {series.chapters.map((ch) => (
+                  <li>
+                    <a
+                      href={ch.url}
+                      class={`block px-2 py-1 rounded-md text-xs ${
+                        currentKind === "topics" && currentSlug === ch.slug
+                          ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                          : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                      }`}
+                    >
+                      {ch.displayName}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </details>
+
       <details open={currentKind === "dev"}>
         <summary class="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] py-1 cursor-pointer">
           {t.sidebarDevTitle} ({catalog.devGuides.length})

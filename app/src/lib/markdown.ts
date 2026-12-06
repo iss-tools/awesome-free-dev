@@ -7,7 +7,7 @@ import rehypeShiki from "@shikijs/rehype";
 import rehypeStringify from "rehype-stringify";
 import GithubSlugger from "github-slugger";
 import { visit } from "unist-util-visit";
-import { localePath, type Locale } from "./i18n";
+import { localePath, withBase, type Locale } from "./i18n";
 
 export type DocKind = "posts" | "topics" | "dev" | "providers";
 
@@ -105,34 +105,46 @@ function escapeHtml(str: string): string {
 }
 
 /**
- * Resolve a Markdown relative link (from docs/{locale}/{kind}/{slug}.md)
- * into a site URL (e.g. /providers/neon/ or /en/dev/free-image-hosting/).
+ * Resolve a Markdown relative link (from docs/{locale}/{kind}/{relativeDir?}/{slug}.md)
+ * into a site URL (e.g. /providers/neon.html or /topics/zero-cost-saas/01-edge-foundation.html).
  */
-function rewriteRelativeUrl(url: string, currentLocale: Locale, currentKind: DocKind): string {
+function rewriteRelativeUrl(
+  url: string,
+  currentLocale: Locale,
+  currentKind: DocKind,
+  relativeDir = "",
+): string {
   if (!url || /^(https?:|mailto:|tel:|#)/i.test(url)) return url;
 
   const [rawPath, hash] = url.split("#");
   const hashSuffix = hash ? `#${hash}` : "";
 
-  // Normalize against virtual path `/docs/{locale}/{kind}/`
-  const virtualDir = `/docs/${currentLocale}/${currentKind}`;
+  // Normalize against virtual path `/docs/{locale}/{kind}/{relativeDir}`
+  const virtualDir = relativeDir
+    ? path.posix.join(`/docs/${currentLocale}/${currentKind}`, relativeDir)
+    : `/docs/${currentLocale}/${currentKind}`;
   const resolved = path.posix.normalize(path.posix.join(virtualDir, rawPath));
 
-  // Match /docs/{zh|en}/{posts|topics|dev|providers}/{slug}.md
-  const fileMatch = resolved.match(/^\/docs\/(zh|en)\/(posts|topics|dev|providers)\/([^/]+)\.md$/);
+  // Match /docs/{zh|en}/{posts|topics|dev|providers}/{slug...}.md
+  const fileMatch = resolved.match(/^\/docs\/(zh|en)\/(posts|topics|dev|providers)\/(.+)\.md$/);
   if (fileMatch) {
     const targetLocale = fileMatch[1] as Locale;
     const targetKind = fileMatch[2];
-    const targetSlug = fileMatch[3];
+    let targetSlug = fileMatch[3];
+    if (targetKind === "topics" && /(^|\/)_?index$/i.test(targetSlug)) {
+      targetSlug = targetSlug.replace(/(^|\/)_?index$/i, "");
+      return `${localePath(targetLocale, targetSlug ? `${targetKind}/${targetSlug}/` : `${targetKind}/`)}${hashSuffix}`;
+    }
     return `${localePath(targetLocale, `${targetKind}/${targetSlug}/`)}${hashSuffix}`;
   }
 
-  // Match directory links like ../providers/ or ../dev/
-  const dirMatch = resolved.match(/^\/docs\/(zh|en)\/(posts|topics|dev|providers)\/?$/);
+  // Match directory links like ../providers/, ../dev/, or ../zero-cost-saas/
+  const dirMatch = resolved.match(/^\/docs\/(zh|en)\/(posts|topics|dev|providers)(?:\/(.+?))?\/?$/);
   if (dirMatch) {
     const targetLocale = dirMatch[1] as Locale;
     const targetKind = dirMatch[2];
-    return `${localePath(targetLocale, `${targetKind}/`)}${hashSuffix}`;
+    const targetSub = dirMatch[3];
+    return `${localePath(targetLocale, targetSub ? `${targetKind}/${targetSub}/` : `${targetKind}/`)}${hashSuffix}`;
   }
 
   // Match root README links
@@ -162,6 +174,7 @@ export async function renderDocMarkdown(
   rawMd: string,
   locale: Locale,
   kind: DocKind,
+  relativeDir = "",
 ): Promise<RenderedMarkdown> {
   const { data: frontmatter, content: bodyMd } = parseFrontmatter(rawMd);
   let title = typeof frontmatter.title === "string" ? frontmatter.title : "";
@@ -212,7 +225,7 @@ export async function renderDocMarkdown(
         node.data = node.data || {};
         node.data.hProperties = { ...(node.data.hProperties || {}), id: slug };
       } else if (node.type === "link" && typeof node.url === "string") {
-        node.url = rewriteRelativeUrl(node.url, locale, kind);
+        node.url = rewriteRelativeUrl(node.url, locale, kind, relativeDir);
       } else if (node.type === "code" && node.lang === "mermaid" && parent && typeof index === "number") {
         hasMermaid = true;
         const code = String(node.value || "").trim();
@@ -226,12 +239,21 @@ export async function renderDocMarkdown(
 
   const rehypeEnhancements = () => (tree: any) => {
     visit(tree, "element", (node: any, index: number | undefined, parent: any) => {
-      // Open external links in new tab safely
+      // Prefix root-relative static assets (e.g. /test-assets/...) with Astro BASE_URL
       if (node.tagName === "a" && typeof node.properties?.href === "string") {
-        if (/^https?:\/\//i.test(node.properties.href)) {
+        if (/^\/test-assets\//i.test(node.properties.href)) {
+          node.properties.href = withBase(node.properties.href);
+        } else if (/^https?:\/\//i.test(node.properties.href)) {
           node.properties.target = "_blank";
           node.properties.rel = "noopener noreferrer";
         }
+      }
+      if (
+        (node.tagName === "img" || node.tagName === "audio" || node.tagName === "source") &&
+        typeof node.properties?.src === "string" &&
+        /^\/test-assets\//i.test(node.properties.src)
+      ) {
+        node.properties.src = withBase(node.properties.src);
       }
       // Wrap tables in a horizontally scrollable container
       if (node.tagName === "table" && parent && typeof index === "number" && parent.tagName !== "div") {

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import GithubSlugger from "github-slugger";
 import { localePath, type Locale } from "./i18n";
-import { renderDocMarkdown, stripMarkdownToPlain, type DocKind, type TocHeading } from "./markdown";
+import { parseFrontmatter, renderDocMarkdown, stripMarkdownToPlain, type DocKind, type TocHeading } from "./markdown";
 
 const REPO_ROOT = path.resolve(process.cwd(), "..");
 
@@ -325,11 +325,59 @@ export async function getAllDocs(locale: Locale, kind: DocKind): Promise<FullDoc
     const dir = path.join(REPO_ROOT, "docs", locale, kind);
     if (!fs.existsSync(dir)) return [];
 
-    const diskSlugs = fs
-      .readdirSync(dir)
-      .filter((f) => f.endsWith(".md"))
-      .map((f) => f.replace(/\.md$/, ""))
-      .sort();
+    interface TopicDirMeta {
+      title?: string;
+      description?: string;
+    }
+
+    const topicDirMetaMap = new Map<string, TopicDirMeta>();
+    const diskSlugs: string[] = [];
+
+    if (kind === "topics") {
+      const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+      for (const entry of entries) {
+        if (entry.isDirectory()) {
+          const topicDir = entry.name;
+          const subDirPath = path.join(dir, topicDir);
+          const mdFiles = fs
+            .readdirSync(subDirPath)
+            .filter((f) => f.endsWith(".md"))
+            .sort();
+
+          // Optional _index.md or index.md provides series-level title & description
+          for (const metaFile of ["_index.md", "index.md"]) {
+            if (mdFiles.includes(metaFile)) {
+              const rawMeta = fs.readFileSync(path.join(subDirPath, metaFile), "utf-8");
+              const { data } = parseFrontmatter(rawMeta);
+              topicDirMetaMap.set(topicDir, {
+                title:
+                  (typeof data.topicTitle === "string" && data.topicTitle.trim()) ||
+                  (typeof data.title === "string" && data.title.trim()) ||
+                  undefined,
+                description:
+                  (typeof data.topicDescription === "string" && data.topicDescription.trim()) ||
+                  (typeof data.description === "string" && data.description.trim()) ||
+                  undefined,
+              });
+              break;
+            }
+          }
+
+          for (const f of mdFiles) {
+            if (/^_?index\.md$/i.test(f)) continue;
+            const chapterSlug = f.replace(/\.md$/, "");
+            diskSlugs.push(`${topicDir}/${chapterSlug}`);
+          }
+        } else if (entry.isFile() && entry.name.endsWith(".md")) {
+          // Backwards compatibility for legacy flat topic markdown files
+          diskSlugs.push(entry.name.replace(/\.md$/, ""));
+        }
+      }
+    } else {
+      for (const f of fs.readdirSync(dir).filter((name) => name.endsWith(".md")).sort()) {
+        diskSlugs.push(f.replace(/\.md$/, ""));
+      }
+    }
 
     const orderedSlugs: string[] = [];
     if (kind === "dev") {
@@ -345,10 +393,13 @@ export async function getAllDocs(locale: Locale, kind: DocKind): Promise<FullDoc
 
     const docs: FullDoc[] = [];
     for (const slug of orderedSlugs) {
-      const filePath = path.join(dir, `${slug}.md`);
+      const slugParts = slug.split("/");
+      const relativeDir = slugParts.length > 1 ? slugParts.slice(0, -1).join("/") : "";
+      const baseFileName = slugParts[slugParts.length - 1];
+      const filePath = path.join(dir, ...slugParts) + ".md";
       if (!fs.existsSync(filePath)) continue;
       const rawMd = fs.readFileSync(filePath, "utf-8");
-      const rendered = await renderDocMarkdown(rawMd, locale, kind);
+      const rendered = await renderDocMarkdown(rawMd, locale, kind, relativeDir);
       const fm = rendered.frontmatter;
 
       if (fm.draft === true) continue;
@@ -409,10 +460,24 @@ export async function getAllDocs(locale: Locale, kind: DocKind): Promise<FullDoc
       const pubDate = typeof fm.pubDate === "string" ? fm.pubDate : undefined;
       const updatedDate = typeof fm.updatedDate === "string" ? fm.updatedDate : undefined;
       const featured = fm.featured === true;
-      const topicSlug = typeof fm.topic === "string" ? fm.topic.trim() : undefined;
-      const topicTitle = typeof fm.topicTitle === "string" ? fm.topicTitle.trim() : topicSlug;
-      const topicDescription = typeof fm.topicDescription === "string" ? fm.topicDescription.trim() : undefined;
-      const topicOrder = typeof fm.topicOrder === "number" ? fm.topicOrder : undefined;
+      const dirTopicMeta = kind === "topics" && relativeDir ? topicDirMetaMap.get(relativeDir) : undefined;
+      const topicSlug =
+        (typeof fm.topic === "string" && fm.topic.trim()) ||
+        (kind === "topics" && relativeDir ? relativeDir : undefined);
+      const topicTitle =
+        (typeof fm.topicTitle === "string" && fm.topicTitle.trim()) ||
+        dirTopicMeta?.title ||
+        topicSlug;
+      const topicDescription =
+        (typeof fm.topicDescription === "string" && fm.topicDescription.trim()) ||
+        dirTopicMeta?.description;
+      const inferredOrderMatch = baseFileName.match(/^(\d+)[-_]/);
+      const topicOrder =
+        typeof fm.topicOrder === "number"
+          ? fm.topicOrder
+          : inferredOrderMatch
+            ? Number(inferredOrderMatch[1])
+            : undefined;
 
       const subPath = `${kind}/${slug}/`;
       const url = localePath(locale, subPath);
@@ -517,12 +582,20 @@ export async function getTopics(locale: Locale): Promise<TopicSeries[]> {
         map.set(slug, series);
       }
       series.chapters.push(doc);
+      if (doc.topicTitle && series.title === series.slug) {
+        series.title = doc.topicTitle;
+      }
+      if (doc.topicDescription && !series.description) {
+        series.description = doc.topicDescription;
+      }
       const docDate = doc.updatedDate || doc.pubDate;
       if (docDate && (!series.updatedDate || docDate > series.updatedDate)) {
         series.updatedDate = docDate;
       }
     }
-    return Array.from(map.values());
+    return Array.from(map.values()).sort(
+      (a, b) => (b.updatedDate || "").localeCompare(a.updatedDate || "") || a.slug.localeCompare(b.slug),
+    );
   })();
 
   if (USE_MEMORY_CACHE) {
