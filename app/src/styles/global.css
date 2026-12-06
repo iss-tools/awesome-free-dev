@@ -477,9 +477,9 @@ mark {
   font-weight: 600;
 }
 
-/* Collapsible left & right panels on detail pages */
-#doc-left-edge-expand,
-#doc-right-edge-expand {
+/* Collapsible left & right panels on detail & list pages */
+#doc-left-expand-rail,
+#doc-right-expand-rail {
   display: none;
 }
 
@@ -501,8 +501,8 @@ mark {
     pointer-events: none;
   }
 
-  html.doc-left-collapsed #doc-left-edge-expand {
-    display: inline-flex;
+  html.doc-left-collapsed #doc-left-expand-rail {
+    display: flex;
   }
 }
 
@@ -524,7 +524,7 @@ mark {
     pointer-events: none;
   }
 
-  html.doc-right-collapsed #doc-right-edge-expand {
-    display: inline-flex;
+  html.doc-right-collapsed #doc-right-expand-rail {
+    display: flex;
   }
 }

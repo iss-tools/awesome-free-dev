@@ -8,23 +8,46 @@ export interface Props {
   currentKind: DocKind;
   currentSlug?: string;
   currentCategoryId?: string;
+  currentTopicSlug?: string;
 }
 
-const { locale, currentKind, currentSlug, currentCategoryId } = Astro.props;
+const { locale, currentKind, currentSlug, currentCategoryId, currentTopicSlug } = Astro.props;
 const catalog = getSiteCatalog(locale);
 const [posts, topics] = await Promise.all([
   getAllDocs(locale, "posts"),
   getTopics(locale),
 ]);
 const t = UI[locale];
+const totalProviders = catalog.providersBySlug.size;
 ---
 
-<!-- Desktop Sidebar -->
+<!-- Collapsed Left Sticky Icon Rail (Desktop only, shown when collapsed) -->
+<div
+  id="doc-left-expand-rail"
+  class="shrink-0 sticky top-14 pt-6 pr-3 mr-2 items-start"
+>
+  <button
+    type="button"
+    data-toggle-left-sidebar
+    title={t.expandLeftSidebar}
+    aria-label={t.expandLeftSidebar}
+    aria-expanded="false"
+    class="p-1 text-[var(--text-faint)] hover:text-[var(--text)] transition-colors cursor-pointer"
+  >
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M9 3v18" />
+      <path d="m14 9 3 3-3 3" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+</div>
+
+<!-- Desktop Sidebar (Simple Accordion List) -->
 <aside
   id="doc-left-sidebar"
   class="hidden lg:block w-64 shrink-0 border-r pr-4 py-6 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto text-sm"
 >
-  <div class="flex items-center justify-between pb-3 mb-4 border-b">
+  <div class="flex items-center justify-between pb-2.5 mb-2 border-b">
     <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-faint)]">
       {locale === "zh" ? "文档导航" : "Navigation"}
     </span>
@@ -33,39 +56,39 @@ const t = UI[locale];
       data-toggle-left-sidebar
       title={t.collapseLeftSidebar}
       aria-label={t.collapseLeftSidebar}
-      class="inline-flex items-center gap-1 px-2 py-1 rounded-md border bg-[var(--bg-subtle)] text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+      aria-expanded="true"
+      class="p-1 text-[var(--text-faint)] hover:text-[var(--text)] transition-colors cursor-pointer"
     >
-      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="2" />
         <path d="M9 3v18" />
         <path d="m16 15-3-3 3-3" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
-      <span>{t.collapseLeftSidebar}</span>
     </button>
   </div>
 
-  <div class="space-y-5">
-    <!-- Technical Posts group -->
-    <details class="group/sec" open={currentKind === "posts"}>
-      <summary class="flex items-center justify-between cursor-pointer font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text)] select-none py-1">
+  <div class="divide-y">
+    <!-- Technical Posts accordion -->
+    <details name="sidebar-main" class="group/sec py-2" open={currentKind === "posts"}>
+      <summary class="flex items-center justify-between cursor-pointer font-medium text-[13px] text-[var(--text)] hover:text-[var(--accent-text)] select-none py-1 transition-colors">
         <span class="inline-flex items-center gap-1.5">
-          <svg class="w-3 h-3 text-[var(--text-faint)] transition-transform group-open/sec:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="w-3.5 h-3.5 text-[var(--text-faint)] transition-transform duration-150 group-open/sec:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <span>{t.sidebarPostsTitle}</span>
         </span>
-        <span class="text-[11px] font-mono font-normal text-[var(--text-faint)]">{posts.length}</span>
+        <span class="text-[11px] font-mono text-[var(--text-faint)]">{posts.length}</span>
       </summary>
-      <ul class="mt-1.5 space-y-0.5 pl-2 border-l">
+      <ul class="mt-1.5 space-y-0.5 pl-3 border-l ml-1.5">
         {posts.slice(0, 12).map((p) => {
           const active = currentKind === "posts" && currentSlug === p.slug;
           return (
             <li>
               <a
                 href={p.url}
-                class={`block px-2.5 py-1.5 rounded-md text-[13px] transition-colors truncate ${
+                class={`block px-2 py-1 rounded text-[12.5px] transition-colors truncate ${
                   active
-                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                    ? "text-[var(--accent-text)] font-semibold bg-[var(--accent-soft)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]"
                 }`}
                 title={p.displayName}
@@ -78,75 +101,90 @@ const t = UI[locale];
       </ul>
     </details>
 
-    <!-- Topics group -->
-    <details class="group/sec" open={currentKind === "topics"}>
-      <summary class="flex items-center justify-between cursor-pointer font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text)] select-none py-1">
+    <!-- Topics accordion -->
+    <details name="sidebar-main" class="group/sec py-2" open={currentKind === "topics"}>
+      <summary class="flex items-center justify-between cursor-pointer font-medium text-[13px] text-[var(--text)] hover:text-[var(--accent-text)] select-none py-1 transition-colors">
         <span class="inline-flex items-center gap-1.5">
-          <svg class="w-3 h-3 text-[var(--text-faint)] transition-transform group-open/sec:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="w-3.5 h-3.5 text-[var(--text-faint)] transition-transform duration-150 group-open/sec:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <span>{t.sidebarTopicsTitle}</span>
         </span>
-        <span class="text-[11px] font-mono font-normal text-[var(--text-faint)]">{topics.length}</span>
+        <span class="text-[11px] font-mono text-[var(--text-faint)]">{topics.length}</span>
       </summary>
-      <div class="mt-1.5 space-y-2 pl-2 border-l">
-        {topics.map((series) => (
-          <div>
-            <a
-              href={series.url}
-              class="block px-2 py-1 text-xs font-semibold text-[var(--text)] hover:text-[var(--accent-text)] truncate"
-              title={series.title}
-            >
-              {series.title}
-            </a>
-            <ul class="space-y-0.5 pl-1">
-              {series.chapters.map((ch) => {
-                const active = currentKind === "topics" && currentSlug === ch.slug;
-                return (
-                  <li>
-                    <a
-                      href={ch.url}
-                      class={`block px-2 py-1 rounded-md text-[12.5px] transition-colors truncate ${
-                        active
-                          ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
-                          : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]"
-                      }`}
-                      title={ch.displayName}
-                    >
-                      {ch.displayName}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+      <div class="mt-1.5 space-y-1 pl-3 border-l ml-1.5">
+        {topics.map((series, idx) => {
+          const isActiveSeries = currentKind === "topics" && currentTopicSlug === series.slug;
+          const hasActiveChapter = currentKind === "topics" && series.chapters.some((c) => c.slug === currentSlug);
+          const openSeries = isActiveSeries || hasActiveChapter || (currentKind === "topics" && !currentSlug && !currentTopicSlug && idx === 0);
+          return (
+            <details name="sidebar-topic-series" class="group/topic" open={openSeries}>
+              <summary class="flex items-center justify-between gap-1.5 cursor-pointer py-1 px-1.5 rounded text-[12.5px] font-medium select-none transition-colors hover:bg-[var(--bg-subtle)]">
+                <span class="inline-flex items-center gap-1 min-w-0 flex-1">
+                  <svg class="w-3 h-3 shrink-0 text-[var(--text-faint)] transition-transform duration-150 group-open/topic:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <a
+                    href={series.url}
+                    class={`truncate transition-colors ${
+                      isActiveSeries
+                        ? "text-[var(--accent-text)] font-semibold"
+                        : "text-[var(--text)] hover:text-[var(--accent-text)]"
+                    }`}
+                    title={series.title}
+                  >
+                    {series.title}
+                  </a>
+                </span>
+                <span class="text-[10.5px] font-mono text-[var(--text-faint)] shrink-0">{series.chapters.length}</span>
+              </summary>
+              <ul class="mt-0.5 space-y-0.5 pl-3 border-l ml-2">
+                {series.chapters.map((ch) => {
+                  const active = currentKind === "topics" && currentSlug === ch.slug;
+                  return (
+                    <li>
+                      <a
+                        href={ch.url}
+                        class={`block px-2 py-1 rounded text-[12px] transition-colors truncate ${
+                          active
+                            ? "text-[var(--accent-text)] font-semibold bg-[var(--accent-soft)]"
+                            : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]"
+                        }`}
+                        title={ch.displayName}
+                      >
+                        {ch.displayName}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          );
+        })}
       </div>
     </details>
 
-    <!-- Dev Guides group -->
-    <details class="group/sec" open={currentKind === "dev"}>
-      <summary class="flex items-center justify-between cursor-pointer font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text)] select-none py-1">
+    <!-- Dev Guides accordion -->
+    <details name="sidebar-main" class="group/sec py-2" open={currentKind === "dev"}>
+      <summary class="flex items-center justify-between cursor-pointer font-medium text-[13px] text-[var(--text)] hover:text-[var(--accent-text)] select-none py-1 transition-colors">
         <span class="inline-flex items-center gap-1.5">
-          <svg class="w-3 h-3 text-[var(--text-faint)] transition-transform group-open/sec:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="w-3.5 h-3.5 text-[var(--text-faint)] transition-transform duration-150 group-open/sec:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <span>{t.sidebarDevTitle}</span>
         </span>
-        <span class="text-[11px] font-mono font-normal text-[var(--text-faint)]">
-          {catalog.devGuides.length}
-        </span>
+        <span class="text-[11px] font-mono text-[var(--text-faint)]">{catalog.devGuides.length}</span>
       </summary>
-      <ul class="mt-1.5 space-y-0.5 pl-2 border-l">
+      <ul class="mt-1.5 space-y-0.5 pl-3 border-l ml-1.5">
         {catalog.devGuides.map((g) => {
           const active = currentKind === "dev" && currentSlug === g.slug;
           return (
             <li>
               <a
                 href={g.url}
-                class={`block px-2.5 py-1.5 rounded-md text-[13px] transition-colors truncate ${
+                class={`block px-2 py-1 rounded text-[12.5px] transition-colors truncate ${
                   active
-                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                    ? "text-[var(--accent-text)] font-semibold bg-[var(--accent-soft)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]"
                 }`}
                 title={g.name}
@@ -159,50 +197,58 @@ const t = UI[locale];
       </ul>
     </details>
 
-    <!-- Provider Categories -->
-    <div class="space-y-1.5">
-      <div class="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] pt-1">
-        {t.sidebarProvidersTitle}
+    <!-- Provider Categories accordion -->
+    <details name="sidebar-main" class="group/sec py-2" open={currentKind === "providers"}>
+      <summary class="flex items-center justify-between cursor-pointer font-medium text-[13px] text-[var(--text)] hover:text-[var(--accent-text)] select-none py-1 transition-colors">
+        <span class="inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[var(--text-faint)] transition-transform duration-150 group-open/sec:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{t.sidebarProvidersTitle}</span>
+        </span>
+        <span class="text-[11px] font-mono text-[var(--text-faint)]">{totalProviders}</span>
+      </summary>
+      <div class="mt-1.5 space-y-1 pl-3 border-l ml-1.5">
+        {catalog.categories.map((cat, idx) => {
+          const isCurrentCat =
+            currentKind === "providers" &&
+            (currentCategoryId ? currentCategoryId === cat.id : idx === 0);
+          return (
+            <details name="sidebar-provider-cat" class="group/cat" open={isCurrentCat}>
+              <summary class="flex items-center justify-between gap-1.5 cursor-pointer py-1 px-1.5 rounded text-[12.5px] font-medium text-[var(--text)] hover:text-[var(--accent-text)] select-none transition-colors">
+                <span class="inline-flex items-center gap-1 min-w-0">
+                  <svg class="w-3 h-3 shrink-0 text-[var(--text-faint)] transition-transform duration-150 group-open/cat:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span class="truncate">{cat.order}. {cat.shortName}</span>
+                </span>
+                <span class="text-[10.5px] font-mono text-[var(--text-faint)] shrink-0">{cat.providers.length}</span>
+              </summary>
+              <ul class="mt-0.5 space-y-0.5 pl-3 border-l ml-2">
+                {cat.providers.map((p) => {
+                  const active = currentKind === "providers" && currentSlug === p.slug;
+                  return (
+                    <li>
+                      <a
+                        href={p.url}
+                        class={`block px-2 py-1 rounded text-[12px] transition-colors truncate ${
+                          active
+                            ? "text-[var(--accent-text)] font-semibold bg-[var(--accent-soft)]"
+                            : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]"
+                        }`}
+                        title={p.name}
+                      >
+                        {p.name}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          );
+        })}
       </div>
-      {catalog.categories.map((cat) => {
-        const isCurrentCat = currentKind === "providers" && (currentCategoryId === cat.id || !currentSlug);
-        return (
-          <details class="group/cat" open={isCurrentCat}>
-            <summary class="flex items-center justify-between cursor-pointer text-[13px] font-medium text-[var(--text)] hover:text-[var(--accent-text)] select-none py-1">
-              <span class="inline-flex items-center gap-1.5 min-w-0 pr-2">
-                <svg class="w-3 h-3 text-[var(--text-faint)] shrink-0 transition-transform group-open/cat:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span class="truncate">{cat.order}. {cat.shortName}</span>
-              </span>
-              <span class="text-[11px] font-mono font-normal text-[var(--text-faint)] shrink-0">
-                {cat.providers.length}
-              </span>
-            </summary>
-            <ul class="mt-1 space-y-0.5 pl-2 border-l">
-              {cat.providers.map((p) => {
-                const active = currentKind === "providers" && currentSlug === p.slug;
-                return (
-                  <li>
-                    <a
-                      href={p.url}
-                      class={`block px-2.5 py-1 rounded-md text-[13px] transition-colors truncate ${
-                        active
-                          ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
-                          : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-subtle)]"
-                      }`}
-                      title={p.name}
-                    >
-                      {p.name}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </details>
-        );
-      })}
-    </div>
+    </details>
   </div>
 </aside>
 
@@ -219,7 +265,8 @@ const t = UI[locale];
       <button
         type="button"
         data-mobile-sidebar-close
-        class="px-2 py-1 rounded-md border bg-[var(--bg-subtle)] text-xs text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+        class="p-1 text-sm text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+        aria-label="Close"
       >
         ✕
       </button>
@@ -236,9 +283,9 @@ const t = UI[locale];
       <a href={localePath(locale, "about/")} class="text-[var(--text-muted)] hover:text-[var(--text)]">{t.navAbout}</a>
     </div>
 
-    <div class="space-y-4 text-sm">
-      <details open={currentKind === "posts"}>
-        <summary class="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] py-1 cursor-pointer">
+    <div class="divide-y text-sm">
+      <details name="mobile-sidebar-main" class="py-2" open={currentKind === "posts"}>
+        <summary class="font-medium text-xs text-[var(--text)] py-1 cursor-pointer">
           {t.sidebarPostsTitle} ({posts.length})
         </summary>
         <ul class="mt-1 space-y-0.5 pl-2 border-l">
@@ -246,7 +293,7 @@ const t = UI[locale];
             <li>
               <a
                 href={p.url}
-                class={`block px-2 py-1.5 rounded-md text-xs ${
+                class={`block px-2 py-1.5 rounded text-xs ${
                   currentKind === "posts" && currentSlug === p.slug
                     ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
                     : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
@@ -259,25 +306,32 @@ const t = UI[locale];
         </ul>
       </details>
 
-      <details open={currentKind === "topics"}>
-        <summary class="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] py-1 cursor-pointer">
+      <details name="mobile-sidebar-main" class="py-2" open={currentKind === "topics"}>
+        <summary class="font-medium text-xs text-[var(--text)] py-1 cursor-pointer">
           {t.sidebarTopicsTitle} ({topics.length})
         </summary>
-        <div class="mt-1 space-y-2 pl-2 border-l">
+        <div class="mt-1 space-y-1.5 pl-2 border-l">
           {topics.map((series) => (
-            <div>
-              <a
-                href={series.url}
-                class="block px-2 py-1 text-xs font-semibold text-[var(--text)] hover:text-[var(--accent-text)] truncate"
-              >
-                {series.title}
-              </a>
-              <ul class="space-y-0.5 pl-1">
+            <details open={currentKind === "topics" && (currentTopicSlug === series.slug || series.chapters.some((c) => c.slug === currentSlug))}>
+              <summary class="flex items-center justify-between gap-1 px-2 py-1 text-xs font-medium text-[var(--text)] cursor-pointer">
+                <a
+                  href={series.url}
+                  class={`truncate ${
+                    currentKind === "topics" && currentTopicSlug === series.slug
+                      ? "text-[var(--accent-text)] font-semibold"
+                      : "hover:text-[var(--accent-text)]"
+                  }`}
+                >
+                  {series.title}
+                </a>
+                <span class="text-[10.5px] font-mono text-[var(--text-faint)] shrink-0">{series.chapters.length}</span>
+              </summary>
+              <ul class="space-y-0.5 pl-2 border-l ml-2">
                 {series.chapters.map((ch) => (
                   <li>
                     <a
                       href={ch.url}
-                      class={`block px-2 py-1 rounded-md text-xs ${
+                      class={`block px-2 py-1 rounded text-xs ${
                         currentKind === "topics" && currentSlug === ch.slug
                           ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
                           : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
@@ -288,13 +342,13 @@ const t = UI[locale];
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           ))}
         </div>
       </details>
 
-      <details open={currentKind === "dev"}>
-        <summary class="font-semibold text-xs uppercase tracking-wider text-[var(--text-muted)] py-1 cursor-pointer">
+      <details name="mobile-sidebar-main" class="py-2" open={currentKind === "dev"}>
+        <summary class="font-medium text-xs text-[var(--text)] py-1 cursor-pointer">
           {t.sidebarDevTitle} ({catalog.devGuides.length})
         </summary>
         <ul class="mt-1 space-y-0.5 pl-2 border-l">
@@ -302,7 +356,7 @@ const t = UI[locale];
             <li>
               <a
                 href={g.url}
-                class={`block px-2 py-1.5 rounded-md text-xs ${
+                class={`block px-2 py-1.5 rounded text-xs ${
                   currentKind === "dev" && currentSlug === g.slug
                     ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
                     : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
@@ -315,34 +369,56 @@ const t = UI[locale];
         </ul>
       </details>
 
-      {catalog.categories.map((cat) => (
-        <details open={currentKind === "providers" && currentCategoryId === cat.id}>
-          <summary class="font-medium text-xs text-[var(--text)] py-1 cursor-pointer">
-            {cat.order}. {cat.shortName} ({cat.providers.length})
-          </summary>
-          <ul class="mt-1 space-y-0.5 pl-2 border-l">
-            {cat.providers.map((p) => (
-              <li>
-                <a
-                  href={p.url}
-                  class={`block px-2 py-1 rounded-md text-xs ${
-                    currentKind === "providers" && currentSlug === p.slug
-                      ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
-                      : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
-                  }`}
-                >
-                  {p.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ))}
+      <details name="mobile-sidebar-main" class="py-2" open={currentKind === "providers"}>
+        <summary class="font-medium text-xs text-[var(--text)] py-1 cursor-pointer">
+          {t.sidebarProvidersTitle} ({totalProviders})
+        </summary>
+        <div class="mt-1 space-y-1 pl-2 border-l">
+          {catalog.categories.map((cat) => (
+            <details open={currentKind === "providers" && currentCategoryId === cat.id}>
+              <summary class="font-medium text-xs text-[var(--text-muted)] py-1 cursor-pointer">
+                {cat.order}. {cat.shortName} ({cat.providers.length})
+              </summary>
+              <ul class="mt-0.5 space-y-0.5 pl-2 border-l ml-1">
+                {cat.providers.map((p) => (
+                  <li>
+                    <a
+                      href={p.url}
+                      class={`block px-2 py-1 rounded text-xs ${
+                        currentKind === "providers" && currentSlug === p.slug
+                          ? "bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold"
+                          : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                      }`}
+                    >
+                      {p.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
+      </details>
     </div>
   </div>
 </div>
 
 <script>
+  // Desktop left sidebar collapse / expand (works on both detail pages AND list pages)
+  const rootEl = document.documentElement;
+  const LEFT_STORAGE_KEY = "afd-doc-left-collapsed";
+
+  document.querySelectorAll<HTMLButtonElement>("[data-toggle-left-sidebar]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = !rootEl.classList.contains("doc-left-collapsed");
+      rootEl.classList.toggle("doc-left-collapsed", next);
+      try {
+        localStorage.setItem(LEFT_STORAGE_KEY, next ? "1" : "0");
+      } catch (_) {}
+    });
+  });
+
+  // Mobile drawer open / close
   const drawer = document.getElementById("mobile-sidebar-drawer");
   document.querySelectorAll("[data-mobile-sidebar-open]").forEach((btn) => {
     btn.addEventListener("click", () => {

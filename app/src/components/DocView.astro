@@ -87,58 +87,24 @@ const jsonLd = [
     />
 
     <article class="min-w-0 flex-1 py-6 sm:py-8">
-      <!-- Breadcrumb + Desktop Left/Right Panel Controls -->
-      <div class="flex items-center justify-between gap-3 mb-4">
-        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-[var(--text-faint)] overflow-hidden min-w-0">
-          <a href={localePath(locale, "")} class="shrink-0 hover:text-[var(--text)] transition-colors">{t.navHome}</a>
-          <span class="shrink-0">/</span>
-          <a href={localePath(locale, `${doc.kind}/`)} class="shrink-0 hover:text-[var(--text)] transition-colors">
-            {sectionLabel}
-          </a>
-          {currentSeries && (
-            <>
-              <span class="shrink-0">/</span>
-              <a href={currentSeries.url} class="shrink-0 hover:text-[var(--text)] transition-colors">
-                {currentSeries.title}
-              </a>
-            </>
-          )}
-          <span class="shrink-0">/</span>
-          <span class="text-[var(--text-muted)] font-medium truncate">{doc.displayName}</span>
-        </nav>
-
-        <div class="hidden lg:flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            data-toggle-left-sidebar
-            data-label-collapse={t.collapseLeftSidebar}
-            data-label-expand={t.expandLeftSidebar}
-            class="inline-flex items-center gap-1 px-2 py-1 rounded-md border bg-[var(--bg-subtle)] text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
-          >
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <path d="M9 3v18" />
-            </svg>
-            <span data-toggle-label>{t.collapseLeftSidebar}</span>
-          </button>
-
-          {doc.headings.length > 0 && (
-            <button
-              type="button"
-              data-toggle-right-toc
-              data-label-collapse={t.collapseRightToc}
-              data-label-expand={t.expandRightToc}
-              class="hidden xl:inline-flex items-center gap-1 px-2 py-1 rounded-md border bg-[var(--bg-subtle)] text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
-            >
-              <span data-toggle-label>{t.collapseRightToc}</span>
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="2" />
-                <path d="M15 3v18" />
-              </svg>
-            </button>
-          )}
-        </div>
-      </div>
+      <!-- Plain Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-[var(--text-faint)] mb-4 overflow-hidden">
+        <a href={localePath(locale, "")} class="shrink-0 hover:text-[var(--text)] transition-colors">{t.navHome}</a>
+        <span class="shrink-0">/</span>
+        <a href={localePath(locale, `${doc.kind}/`)} class="shrink-0 hover:text-[var(--text)] transition-colors">
+          {sectionLabel}
+        </a>
+        {currentSeries && (
+          <>
+            <span class="shrink-0">/</span>
+            <a href={currentSeries.url} class="shrink-0 hover:text-[var(--text)] transition-colors">
+              {currentSeries.title}
+            </a>
+          </>
+        )}
+        <span class="shrink-0">/</span>
+        <span class="text-[var(--text-muted)] font-medium truncate">{doc.displayName}</span>
+      </nav>
 
       <!-- Document Header -->
       <header class="mb-6 pb-5 border-b">
@@ -323,91 +289,8 @@ const jsonLd = [
     <TableOfContents locale={locale} headings={doc.headings} />
   </div>
 
-  <!-- Fixed edge-rail expand buttons shown on desktop when left/right panels are collapsed -->
-  <button
-    id="doc-left-edge-expand"
-    type="button"
-    data-toggle-left-sidebar
-    title={t.expandLeftSidebar}
-    aria-label={t.expandLeftSidebar}
-    class="fixed left-0 top-20 z-30 items-center gap-1 pl-2 pr-2.5 py-2 rounded-r-lg border border-l-0 bg-[var(--bg-elevated)] shadow-sm text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
-  >
-    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-    <span class="hidden 2xl:inline">{t.expandLeftSidebar}</span>
-  </button>
-
-  {doc.headings.length > 0 && (
-    <button
-      id="doc-right-edge-expand"
-      type="button"
-      data-toggle-right-toc
-      title={t.expandRightToc}
-      aria-label={t.expandRightToc}
-      class="fixed right-0 top-20 z-30 items-center gap-1 pl-2.5 pr-2 py-2 rounded-l-lg border border-r-0 bg-[var(--bg-elevated)] shadow-sm text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
-    >
-      <span class="hidden 2xl:inline">{t.expandRightToc}</span>
-      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </button>
-  )}
-
   <MediaLightbox locale={locale} />
 </BaseLayout>
-
-<!-- Desktop Left/Right Sidebar Collapse & Expand Controller -->
-<script>
-  const root = document.documentElement;
-  const LEFT_KEY = "afd-doc-left-collapsed";
-  const RIGHT_KEY = "afd-doc-right-collapsed";
-
-  function syncPanelButtons() {
-    const leftCollapsed = root.classList.contains("doc-left-collapsed");
-    const rightCollapsed = root.classList.contains("doc-right-collapsed");
-
-    document.querySelectorAll<HTMLButtonElement>("[data-toggle-left-sidebar]").forEach((btn) => {
-      btn.setAttribute("aria-expanded", String(!leftCollapsed));
-      const labelEl = btn.querySelector<HTMLElement>("[data-toggle-label]");
-      const text = leftCollapsed ? btn.dataset.labelExpand : btn.dataset.labelCollapse;
-      if (labelEl && text) labelEl.textContent = text;
-      if (text) btn.title = text;
-    });
-
-    document.querySelectorAll<HTMLButtonElement>("[data-toggle-right-toc]").forEach((btn) => {
-      btn.setAttribute("aria-expanded", String(!rightCollapsed));
-      const labelEl = btn.querySelector<HTMLElement>("[data-toggle-label]");
-      const text = rightCollapsed ? btn.dataset.labelExpand : btn.dataset.labelCollapse;
-      if (labelEl && text) labelEl.textContent = text;
-      if (text) btn.title = text;
-    });
-  }
-
-  document.querySelectorAll<HTMLButtonElement>("[data-toggle-left-sidebar]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const next = !root.classList.contains("doc-left-collapsed");
-      root.classList.toggle("doc-left-collapsed", next);
-      try {
-        localStorage.setItem(LEFT_KEY, next ? "1" : "0");
-      } catch (_) {}
-      syncPanelButtons();
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>("[data-toggle-right-toc]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const next = !root.classList.contains("doc-right-collapsed");
-      root.classList.toggle("doc-right-collapsed", next);
-      try {
-        localStorage.setItem(RIGHT_KEY, next ? "1" : "0");
-      } catch (_) {}
-      syncPanelButtons();
-    });
-  });
-
-  syncPanelButtons();
-</script>
 
 <!-- Copy button enhancer for code blocks -->
 <script>
